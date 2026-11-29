@@ -23,7 +23,7 @@ public class AutoRunScreen extends Screen {
                     AutoRunMod.autoRunEnabled = !AutoRunMod.autoRunEnabled;
                     button.setMessage(Text.literal("AutoRun: " + (AutoRunMod.autoRunEnabled ? "ON" : "OFF")));
                 }
-        ).bounds(x, y, buttonWidth, buttonHeight).build();
+        ).dimensions(x, y, buttonWidth, buttonHeight).build();
 
         this.addDrawableChild(toggleButton);
     }
