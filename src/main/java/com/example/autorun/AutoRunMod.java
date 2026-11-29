@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class AutoRunMod implements ClientModInitializer {
@@ -17,9 +16,9 @@ public class AutoRunMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        KeyBinding.Category category = KeyBinding.Category.register(Identifier.of(MOD_ID, "general"));
+        // Для 1.21.1 категория бинда - это просто строка
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.autorun.open_gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category
+                "key.autorun.open_gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.autorun"
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
