@@ -7,43 +7,30 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
+import net.minecraft.client.gui.screen.DownloadingTerrainScreen; // Импорт экрана
 import org.lwjgl.glfw.GLFW;
 
 public class AutoRunMod implements ClientModInitializer {
     
-    // --- ГЛОБАЛЬНЫЕ НАСТРОЙКИ (СОСТОЯНИЯ КНОПОК) ---
-    
-    // Основные
     public static boolean isWatermarkEnabled = true;
     public static boolean autoRunEnabled = false;
     public static boolean isSprintEnabled = false;
     public static boolean isFlyEnabled = false;
-    
-    // ESP
     public static boolean isEspEnabled = false;
     public static boolean espBox = true;
     public static boolean espTracer = true;
-
-    // Визуалы и Приколы
     public static boolean isChinaHatEnabled = false;
     public static boolean isParticlesEnabled = false;
-    public static boolean triggerJumpscare = false; // Флаг для запуска прыжка страха
+    public static boolean triggerJumpscare = false;
 
     private static KeyBinding openGuiKey;
 
     @Override
     public void onInitializeClient() {
-        // 1. Включаем ватермарку
         HudRenderCallback.EVENT.register(new Watermark());
-
-        // 2. Включаем ESP (отрисовка боксов и линий)
         EspRenderer.register();
-
-        // 3. Включаем Косметику (Шляпа)
         CosmeticRenderer.register();
 
-        // 4. Кнопка открытия меню (Right Shift)
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.autorun.menu",
                 InputUtil.Type.KEYSYM,
@@ -51,22 +38,16 @@ public class AutoRunMod implements ClientModInitializer {
                 "category.autorun.general"
         ));
 
-        // 5. Главный тик-слушатель (срабатывает каждый тик игры - 20 раз в секунду)
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            // Открытие меню
             while (openGuiKey.wasPressed()) {
                 client.setScreen(new AutoRunScreen());
             }
 
-            // Если игрок загружен в мир
             if (client.player != null) {
-                
-                // --- ЛОГИКА СПРИНТА (TOGGLE SPRINT) ---
                 if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) {
-                    client.player.setSprinting(true); 
+                    client.player.setSprinting(true);
                 }
 
-                // --- ЛОГИКА ПОЛЕТА (FLY) ---
                 if (isFlyEnabled) {
                     client.player.getAbilities().allowFlying = true;
                     client.player.getAbilities().flying = true;
@@ -74,28 +55,26 @@ public class AutoRunMod implements ClientModInitializer {
                     client.player.getAbilities().allowFlying = false;
                     client.player.getAbilities().flying = false;
                 }
-                
-                // --- ЛОГИКА ЧАСТИЦ ---
+
                 if (isParticlesEnabled && client.world != null) {
-                    for (int i = 0; i < 2; i++) { // 2 частицы за тик
+                    for (int i = 0; i < 2; i++) {
                         double offsetX = (client.player.getRandom().nextDouble() - 0.5) * 1.5;
                         double offsetZ = (client.player.getRandom().nextDouble() - 0.5) * 1.5;
-                        
-                        // Спавним частицы "End Rod" вокруг игрока
-                        client.world.addParticle(ParticleTypes.END_ROD, 
-                            client.player.getX() + offsetX, 
-                            client.player.getY() + 0.2, 
-                            client.player.getZ() + offsetZ, 
+                        client.world.addParticle(ParticleTypes.END_ROD,
+                            client.player.getX() + offsetX,
+                            client.player.getY() + 0.2,
+                            client.player.getZ() + offsetZ,
                             0, 0.1, 0);
                     }
                 }
 
-                // --- ЛОГИКА JUMPSCARE ---
+                // ИСПРАВЛЕНО: передаем обязательные аргументы в конструктор
                 if (triggerJumpscare && client.currentScreen == null) {
-                    // Открываем экран загрузки (черный экран)
-                    client.setScreen(new DownloadingTerrainScreen());
-                    
-                    // Через 1 секунду (1000 мс) закрываем его
+                    client.setScreen(new DownloadingTerrainScreen(
+                        () -> true, // BooleanSupplier (всегда true)
+                        DownloadingTerrainScreen.WorldEntryReason.OTHER // Причина входа
+                    ));
+
                     new java.util.Timer().schedule(
                         new java.util.TimerTask() {
                             @Override
@@ -107,9 +86,9 @@ public class AutoRunMod implements ClientModInitializer {
                                 });
                             }
                         },
-                        1000 
+                        1000
                     );
-                    triggerJumpscare = false; // Сбрасываем флаг
+                    triggerJumpscare = false;
                 }
             }
         });
