@@ -11,33 +11,30 @@ import org.lwjgl.glfw.GLFW;
 public class AutoRunMod implements ClientModInitializer {
     public static final String MOD_ID = "autorun";
 
-    // --- Твои старые настройки ---
+    // --- ПЕРЕМЕННЫЕ ДЛЯ ТВОИХ МОДУЛЕЙ ---
     public static boolean autoRunEnabled = false;
-
-    // --- НОВЫЕ ПЕРЕМЕННЫЕ, КОТОРЫЕ ТРЕБУЕТ КОМПИЛЯТОР ---
+    public static boolean isEspEnabled = false;
+    public static boolean isAimBotEnabled = false;
+    public static boolean isWatermarkEnabled = false;
     public static boolean isAirListEnabled = false;
     public static boolean isChinaHatEnabled = false;
-    public static float aimBotRange = 4.5f; // Радиус аимбота
-    public static float aimBotSpeed = 1.0f; // Скорость аимбота
-    public static boolean isWatermarkEnabled = false;
+    
+    public static float aimBotRange = 4.5f; 
+    public static float aimBotSpeed = 1.0f; 
 
     private static KeyBinding openGuiKey;
     private static boolean keysPressedByMod = false;
 
     @Override
     public void onInitializeClient() {
-        // Включаем ESP
+        // Твой ESP
         EspRenderer.register(); 
-        
-        // Если ИИ создал отдельные классы для HUD или косметики, их тоже нужно включить здесь.
-        // Например: WatermarkRenderer.register();
 
-        // Регистрация клавиши (Right Shift)
+        // Кнопка открытия меню (Right Shift)
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.autorun.open_gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.autorun"
         ));
 
-        // Логика Автобега
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGuiKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new AutoRunScreen());
