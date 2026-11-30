@@ -10,10 +10,11 @@ import org.lwjgl.glfw.GLFW;
 
 public class AutoRunMod implements ClientModInitializer {
     
-    // Глобальные настройки (состояния кнопок в меню)
+    // Глобальные настройки
     public static boolean isWatermarkEnabled = true;
     public static boolean autoRunEnabled = false;
-    public static boolean isSprintEnabled = false; 
+    public static boolean isSprintEnabled = false;
+    public static boolean isFlyEnabled = false; // <-- НОВАЯ ПЕРЕМЕННАЯ ДЛЯ ПОЛЕТА
 
     private static KeyBinding openGuiKey;
 
@@ -37,10 +38,21 @@ public class AutoRunMod implements ClientModInitializer {
                 client.setScreen(new AutoRunScreen());
             }
 
-            // --- ЛОГИКА СПРИНТА (TOGGLE SPRINT) ---
             if (client.player != null) {
+                // --- ЛОГИКА СПРИНТА (TOGGLE SPRINT) ---
                 if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) {
-                    client.player.setSprinting(true); // Принудительно включаем бег
+                    client.player.setSprinting(true);
+                }
+
+                // --- ЛОГИКА ПОЛЕТА (FLY) ---
+                if (isFlyEnabled) {
+                    // Если включено - выдаем способность летать
+                    client.player.getAbilities().allowFlying = true;
+                    client.player.getAbilities().flying = true;
+                } else if (!client.player.isCreative() && !client.player.isSpectator()) {
+                    // Если выключено - забираем, но только если мы не в креативе/спектаторе
+                    client.player.getAbilities().allowFlying = false;
+                    client.player.getAbilities().flying = false;
                 }
             }
         });
