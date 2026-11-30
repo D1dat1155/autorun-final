@@ -34,7 +34,6 @@ public class CosmeticRenderer {
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getYaw()));
                 Matrix4f matrix = matrices.peek().getPositionMatrix();
                 
-                // Отрисовка
                 consumer.vertex(matrix, -0.4f, 0, -0.4f).color(255, 255, 0, 255).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
                 consumer.vertex(matrix, 0.4f, 0, -0.4f).color(255, 255, 0, 255).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
                 consumer.vertex(matrix, 0.4f, 0, 0.4f).color(255, 255, 0, 255).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
