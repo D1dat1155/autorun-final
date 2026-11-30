@@ -9,6 +9,7 @@ import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 public class AutoRunMod implements ClientModInitializer {
+    public static boolean isWatermarkEnabled = true; // Глобальное состояние ватермарки
     public static final String MOD_ID = "autorun";
     public static boolean autoRunEnabled = false;
     private static KeyBinding openGuiKey;
