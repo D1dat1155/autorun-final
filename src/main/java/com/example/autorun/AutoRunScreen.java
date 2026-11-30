@@ -63,6 +63,13 @@ public class AutoRunScreen extends Screen {
                 button.setMessage(Text.literal(AutoRunMod.isSprintEnabled ? "§aSprint: ON" : "§cSprint: OFF"));
             }).dimensions(x + 90, y + 130, 120, 20).build());
         }
+        else if (currentTab == Tab.MISC) {
+            // НОВАЯ Кнопка Fly
+            this.addDrawableChild(ButtonWidget.builder(Text.literal(AutoRunMod.isFlyEnabled ? "§aFly: ON" : "§cFly: OFF"), button -> {
+                AutoRunMod.isFlyEnabled = !AutoRunMod.isFlyEnabled;
+                button.setMessage(Text.literal(AutoRunMod.isFlyEnabled ? "§aFly: ON" : "§cFly: OFF"));
+            }).dimensions(x + 90, y + 80, 120, 20).build());
+        }
     }
 
     private void addTabButton(String name, Tab tab, int x, int y) {
@@ -123,6 +130,11 @@ public class AutoRunScreen extends Screen {
             
             context.drawTextWithShadow(this.textRenderer, Text.literal("Toggle Sprint"), x + 90, y + 100, 0xFFFFFFFF);
             context.drawTextWithShadow(this.textRenderer, Text.literal("Бег без двойного нажатия"), x + 90, y + 115, 0xFF888888);
+        }
+        else if (currentTab == Tab.MISC) {
+            // Текст для Fly
+            context.drawTextWithShadow(this.textRenderer, Text.literal("Fly"), x + 90, y + 50, 0xFFFFFFFF);
+            context.drawTextWithShadow(this.textRenderer, Text.literal("Свободный полёт по воздуху"), x + 90, y + 65, 0xFF888888);
         }
 
         // Подвал
