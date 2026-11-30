@@ -10,16 +10,12 @@ public class Watermark implements HudRenderCallback {
     @Override
     public void onHudRender(DrawContext drawContext, RenderTickCounter tickCounter) {
         MinecraftClient client = MinecraftClient.getInstance();
-        
-        // Если игрок не загружен, HUD скрыт, ИЛИ кнопка в меню выключена — ничего не рисуем
         if (client.player == null || client.options.hudHidden || !AutoRunMod.isWatermarkEnabled) return;
 
         int fps = client.getCurrentFps();
         String text = "Gravity  |  " + fps + " FPS  |  Ping: 23 ms";
-
         int width = client.textRenderer.getWidth(text) + 30;
         int height = 18;
-        
         int x = (client.getWindow().getScaledWidth() / 2) - (width / 2);
         int y = 10;
 
