@@ -5,8 +5,8 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
-public class CustomMenuScreen extends Screen {
-    public CustomMenuScreen() {
+public class AutoRunScreen extends Screen {
+    public AutoRunScreen() {
         super(Text.literal("")); // Убираем стандартный заголовок
     }
 
@@ -52,25 +52,26 @@ public class CustomMenuScreen extends Screen {
         
         // 7. Раздел "Watermark" с переключателем
         context.drawTextWithShadow(this.textRenderer, Text.literal("Watermark"), x + 90, y + 40, 0xFFCCCCCC);
-        // Рисуем оранжевый переключатель (визуально)
+        
+        // Оранжевый переключатель (визуальный)
         context.fill(x + 350, y + 38, x + 380, y + 48, 0xFFFF8800); 
         context.fill(x + 365, y + 38, x + 380, y + 48, 0xFFFFFFFF); 
 
-        // 8. Текст "Отображение" (как на скрине)
+        // 8. Текст "Отображение"
         context.drawTextWithShadow(this.textRenderer, Text.literal("Отображение"), x + 90, y + 70, 0xFF888888);
         
-        // 9. Пункты настроек (FPS, Пинг, Часы)
+        // 9. Пункты настроек (FPS, Пинг, Часы) с визуальными переключателями
         int settingY = y + 90;
         context.drawTextWithShadow(this.textRenderer, Text.literal("FPS"), x + 90, settingY, 0xFFFFFFFF);
-        context.fill(x + 350, settingY - 2, x + 380, settingY + 8, 0xFFFF8800); // Переключатель
+        context.fill(x + 350, settingY - 2, x + 380, settingY + 8, 0xFFFF8800); 
         
         settingY += 25;
         context.drawTextWithShadow(this.textRenderer, Text.literal("Пинг"), x + 90, settingY, 0xFFFFFFFF);
-        context.fill(x + 350, settingY - 2, x + 380, settingY + 8, 0xFFFF8800); // Переключатель
+        context.fill(x + 350, settingY - 2, x + 380, settingY + 8, 0xFFFF8800); 
 
         settingY += 25;
         context.drawTextWithShadow(this.textRenderer, Text.literal("Часы"), x + 90, settingY, 0xFFFFFFFF);
-        context.fill(x + 350, settingY - 2, x + 380, settingY + 8, 0xFFFF8800); // Переключатель
+        context.fill(x + 350, settingY - 2, x + 380, settingY + 8, 0xFFFF8800); 
 
         // 10. Нижний колонтитул
         context.drawTextWithShadow(this.textRenderer, Text.literal("Fabric 1.21.1"), x + 10, y + menuHeight - 15, 0xFF555555);
