@@ -15,21 +15,15 @@ public class JumpscareScreen extends Screen {
     public void tick() {
         super.tick();
         ticks++;
-        if (ticks > 20) { // Через 1 секунду закрывается
-            this.close();
-        }
+        if (ticks > 20) { this.close(); }
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Черный экран
         context.fill(0, 0, this.width, this.height, 0xFF000000);
-        // Текст по центру
         context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("§4§lБУ!"), this.width / 2, this.height / 2, 0xFFFFFF);
     }
 
     @Override
-    public boolean shouldPause() {
-        return false;
-    }
+    public boolean shouldPause() { return false; }
 }
