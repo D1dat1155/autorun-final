@@ -6,12 +6,15 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.client.gui.screen.DownloadingTerrainScreen; // Импорт экрана
+import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
+import net.minecraft.util.math.Vec3d;
 import org.lwjgl.glfw.GLFW;
+
+import java.util.Random;
 
 public class AutoRunMod implements ClientModInitializer {
     
+    // --- НАСТРОЙКИ ---
     public static boolean isWatermarkEnabled = true;
     public static boolean autoRunEnabled = false;
     public static boolean isSprintEnabled = false;
@@ -20,13 +23,25 @@ public class AutoRunMod implements ClientModInitializer {
     public static boolean espBox = true;
     public static boolean espTracer = true;
     public static boolean isChinaHatEnabled = false;
+    
+    // Частицы
     public static boolean isParticlesEnabled = false;
+    public static int particleCount = 5;     // Количество
+    public static int particleRadius = 10;   // Радиус в блоках
+    
+    // Джампскер
+    public static boolean isJumpscareEnabled = false;
     public static boolean triggerJumpscare = false;
 
     private static KeyBinding openGuiKey;
+    private static final Random random = new Random();
 
     @Override
     public void onInitializeClient() {
+        // Инициализация кастомных частиц
+        CustomParticles.register();
+        CustomParticleFactory.register();
+
         HudRenderCallback.EVENT.register(new Watermark());
         EspRenderer.register();
         CosmeticRenderer.register();
@@ -43,11 +58,14 @@ public class AutoRunMod implements ClientModInitializer {
                 client.setScreen(new AutoRunScreen());
             }
 
-            if (client.player != null) {
+            if (client.player != null && client.world != null) {
+                
+                // Спринт
                 if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) {
                     client.player.setSprinting(true);
                 }
 
+                // Полёт
                 if (isFlyEnabled) {
                     client.player.getAbilities().allowFlying = true;
                     client.player.getAbilities().flying = true;
@@ -56,25 +74,31 @@ public class AutoRunMod implements ClientModInitializer {
                     client.player.getAbilities().flying = false;
                 }
 
-                if (isParticlesEnabled && client.world != null) {
-                    for (int i = 0; i < 2; i++) {
-                        double offsetX = (client.player.getRandom().nextDouble() - 0.5) * 1.5;
-                        double offsetZ = (client.player.getRandom().nextDouble() - 0.5) * 1.5;
-                        client.world.addParticle(ParticleTypes.END_ROD,
+                // --- ЧАСТИЦЫ В МИРЕ ---
+                if (isParticlesEnabled) {
+                    for (int i = 0; i < particleCount; i++) {
+                        // Спавним частицы в радиусе от игрока
+                        double offsetX = (random.nextDouble() - 0.5) * 2 * particleRadius;
+                        double offsetY = (random.nextDouble() - 0.5) * 2 * particleRadius;
+                        double offsetZ = (random.nextDouble() - 0.5) * 2 * particleRadius;
+                        
+                        client.world.addParticle(CustomParticles.SPARKLE_PARTICLE,
                             client.player.getX() + offsetX,
-                            client.player.getY() + 0.2,
+                            client.player.getY() + offsetY,
                             client.player.getZ() + offsetZ,
-                            0, 0.1, 0);
+                            0, 0.05, 0); // Легкое парение вверх
                     }
                 }
 
-                // ИСПРАВЛЕНО: передаем обязательные аргументы в конструктор
-                if (triggerJumpscare && client.currentScreen == null) {
+                // --- ДЖАМПСКЕР ---
+                if (isJumpscareEnabled && triggerJumpscare && client.currentScreen == null) {
                     client.setScreen(new DownloadingTerrainScreen(
-                        () -> true, // BooleanSupplier (всегда true)
-                        DownloadingTerrainScreen.WorldEntryReason.OTHER // Причина входа
+                        () -> true, 
+                        DownloadingTerrainScreen.WorldEntryReason.OTHER
                     ));
+                    triggerJumpscare = false; // Сбрасываем триггер
 
+                    // Автоматическое закрытие через 1 секунду
                     new java.util.Timer().schedule(
                         new java.util.TimerTask() {
                             @Override
@@ -88,7 +112,6 @@ public class AutoRunMod implements ClientModInitializer {
                         },
                         1000
                     );
-                    triggerJumpscare = false;
                 }
             }
         });
