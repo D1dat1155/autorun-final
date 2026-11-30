@@ -11,19 +11,20 @@ import java.util.Random;
 
 public class AutoRunMod implements ClientModInitializer {
     
-    public static boolean isWatermarkEnabled = true;
-    public static boolean isSprintEnabled = false;
-    public static boolean autoRunEnabled = false;
-    public static boolean isFlyEnabled = false;
-    public static boolean isEspEnabled = false;
-    public static boolean espBox = true;
-    public static boolean espTracer = true;
-    public static boolean isChinaHatEnabled = false;
-    public static boolean isParticlesEnabled = false;
-    public static boolean triggerJumpscare = false;
-    public static boolean isAirListEnabled = false; // Переменная на месте
-    public static int particleCount = 5;
-    public static int particleRadius = 10;
+    // Все настройки
+    public static boolean isWatermarkEnabled = true, isSprintEnabled = false, autoRunEnabled = false, isFlyEnabled = false;
+    public static boolean isEspEnabled = false, espBox = true, espTracer = true;
+    public static boolean isChinaHatEnabled = false, isParticlesEnabled = false, triggerJumpscare = false;
+    public static boolean isAirListEnabled = false, isAimBotEnabled = false;
+    
+    // Настройки аимбота
+    public static float aimBotRange = 5.0f; // Дистанция
+    public static float aimBotSpeed = 0.5f; // Скорость наведения (0.1 - 1.0)
+    
+    // Настройки меню
+    public static int particleCount = 5, particleRadius = 10;
+    public static float menuRed = 0.1f, menuGreen = 0.1f, menuBlue = 0.1f; // Цвет меню
+    public static float blurRadius = 0.5f; // "Размытие" (прозрачность фона)
 
     private static KeyBinding openGuiKey;
     private static final Random random = new Random();
@@ -46,10 +47,12 @@ public class AutoRunMod implements ClientModInitializer {
                 client.setScreen(new AutoRunScreen());
             }
 
+            // Спринт
             if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) {
                 client.player.setSprinting(true);
             }
 
+            // Полет
             if (isFlyEnabled) {
                 client.player.getAbilities().allowFlying = true;
                 client.player.getAbilities().flying = true;
@@ -58,6 +61,7 @@ public class AutoRunMod implements ClientModInitializer {
                 client.player.getAbilities().flying = false;
             }
             
+            // Частицы
             if (isParticlesEnabled && client.world != null) {
                 for (int i = 0; i < particleCount; i++) {
                     double offsetX = (random.nextDouble() - 0.5) * 2 * particleRadius;
@@ -68,9 +72,15 @@ public class AutoRunMod implements ClientModInitializer {
                 }
             }
 
+            // Джампскер
             if (triggerJumpscare && client.currentScreen == null) {
                 client.setScreen(new JumpscareScreen());
                 triggerJumpscare = false;
+            }
+
+            // --- AIMBOT ---
+            if (isAimBotEnabled) {
+                AimBot.tick(client);
             }
         });
     }
