@@ -22,7 +22,7 @@ public class EspRenderer {
             VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
             VertexConsumer consumer = immediate.getBuffer(RenderLayer.getLines());
 
-            RenderSystem.disableDepthTest(); // Видно сквозь стены
+            RenderSystem.disableDepthTest(); // СКВОЗЬ СТЕНЫ
             matrices.push();
             matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
 
@@ -32,18 +32,12 @@ public class EspRenderer {
                 Box box = player.getBoundingBox().offset(lerpedPos.subtract(player.getPos()));
 
                 if (AutoRunMod.espBox) {
-                    WorldRenderer.drawBox(matrices, consumer, box, 1.0f, 0.0f, 0.0f, 0.8f);
-                }
-                if (AutoRunMod.espTracer) {
-                    Vec3d start = new Vec3d(0, 0, 0);
-                    Vec3d end = box.getCenter();
-                    consumer.vertex(matrices.peek().getPositionMatrix(), (float)start.x, (float)start.y, (float)start.z).color(0, 1, 0, 1.0f).normal(1, 0, 0);
-                    consumer.vertex(matrices.peek().getPositionMatrix(), (float)end.x, (float)end.y, (float)end.z).color(0, 1, 0, 1.0f).normal(1, 0, 0);
+                    WorldRenderer.drawBox(matrices, consumer, box, 1.0f, 0.0f, 0.0f, 1.0f);
                 }
             }
             matrices.pop();
             immediate.drawCurrentLayer();
-            RenderSystem.enableDepthTest(); // Возвращаем как было
+            RenderSystem.enableDepthTest();
         });
     }
 }
