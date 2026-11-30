@@ -21,18 +21,18 @@ public class AutoRunScreen extends Screen {
         int x = (this.width - 400) / 2;
         int y = (this.height - 260) / 2;
 
-        // Вкладки слева
+        // Кнопки вкладок слева
         addTabButton("Render", Tab.RENDER, x + 5, y + 35);
         addTabButton("Player", Tab.PLAYER, x + 5, y + 60);
         addTabButton("Misc", Tab.MISC, x + 5, y + 85);
         addTabButton("Comfort", Tab.COMFORT, x + 5, y + 110);
         addTabButton("Movement", Tab.MOVEMENT, x + 5, y + 135);
 
-        // Кнопка закрытия
+        // Кнопка закрытия (X)
         this.addDrawableChild(ButtonWidget.builder(Text.literal("§6X"), button -> this.close())
                 .dimensions(x + 365, y + 10, 25, 20).build());
 
-        // Контент вкладок
+        // --- КОНТЕНТ В ЗАВИСИМОСТИ ОТ ВКЛАДКИ ---
         if (currentTab == Tab.RENDER) {
             // Переключатель Watermark
             this.addDrawableChild(ButtonWidget.builder(Text.literal(AutoRunMod.isWatermarkEnabled ? "§aON" : "§cOFF"), button -> {
@@ -57,7 +57,7 @@ public class AutoRunScreen extends Screen {
                 button.setMessage(Text.literal(AutoRunMod.autoRunEnabled ? "§aAutoRun: ON" : "§cAutoRun: OFF"));
             }).dimensions(x + 90, y + 80, 120, 20).build());
 
-            // НОВАЯ Кнопка AutoSprint
+            // Кнопка AutoSprint
             this.addDrawableChild(ButtonWidget.builder(Text.literal(AutoRunMod.isSprintEnabled ? "§aSprint: ON" : "§cSprint: OFF"), button -> {
                 AutoRunMod.isSprintEnabled = !AutoRunMod.isSprintEnabled;
                 button.setMessage(Text.literal(AutoRunMod.isSprintEnabled ? "§aSprint: ON" : "§cSprint: OFF"));
@@ -68,12 +68,14 @@ public class AutoRunScreen extends Screen {
     private void addTabButton(String name, Tab tab, int x, int y) {
         this.addDrawableChild(ButtonWidget.builder(Text.literal(name), button -> {
             this.currentTab = tab;
-            this.clearAndInit();
+            this.clearAndInit(); // Перерисовываем экран
         }).dimensions(x, y, 70, 20).build());
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {}
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Отключаем размытие
+    }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
@@ -84,13 +86,16 @@ public class AutoRunScreen extends Screen {
         int x = (this.width - menuWidth) / 2;
         int y = (this.height - menuHeight) / 2;
 
+        // Фон меню
         context.fill(x, y, x + menuWidth, y + menuHeight, 0xFF1A1A1A); 
         context.drawBorder(x, y, menuWidth, menuHeight, 0xFF888888); 
 
+        // Левая панель
         context.fill(x, y, x + 80, y + menuHeight, 0xFF252525);
         context.drawBorder(x, y, 80, menuHeight, 0xFF555555);
         context.drawTextWithShadow(this.textRenderer, Text.literal("§6Gravity"), x + 10, y + 10, 0xFFFFFFFF);
 
+        // Заголовок контента
         String title = switch (currentTab) {
             case RENDER -> "Render / HUD";
             case PLAYER -> "Player Settings";
@@ -101,6 +106,7 @@ public class AutoRunScreen extends Screen {
         context.drawTextWithShadow(this.textRenderer, Text.literal(title), x + 90, y + 15, 0xFFFFFFFF);
         context.fill(x + 90, y + 30, x + 380, y + 31, 0xFF444444);
 
+        // Текст контента
         if (currentTab == Tab.RENDER) {
             context.drawTextWithShadow(this.textRenderer, Text.literal("Watermark"), x + 90, y + 40, 0xFFFFFFFF);
             context.drawTextWithShadow(this.textRenderer, Text.literal("Отображение"), x + 90, y + 70, 0xFF888888);
@@ -119,6 +125,7 @@ public class AutoRunScreen extends Screen {
             context.drawTextWithShadow(this.textRenderer, Text.literal("Бег без двойного нажатия"), x + 90, y + 115, 0xFF888888);
         }
 
+        // Подвал
         context.drawTextWithShadow(this.textRenderer, Text.literal("Fabric 1.21.1"), x + 10, y + menuHeight - 15, 0xFF666666);
         context.drawTextWithShadow(this.textRenderer, Text.literal("Right Shift / Esc"), x + 280, y + menuHeight - 15, 0xFF666666);
 
@@ -129,4 +136,4 @@ public class AutoRunScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-    }
+}
