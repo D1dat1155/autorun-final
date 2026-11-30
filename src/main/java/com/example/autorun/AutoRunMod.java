@@ -11,20 +11,17 @@ import java.util.Random;
 
 public class AutoRunMod implements ClientModInitializer {
     
-    // Глобальные переменные
     public static boolean isWatermarkEnabled = true;
     public static boolean isSprintEnabled = false;
     public static boolean autoRunEnabled = false;
     public static boolean isFlyEnabled = false;
-    
     public static boolean isEspEnabled = false;
     public static boolean espBox = true;
     public static boolean espTracer = true;
-    
     public static boolean isChinaHatEnabled = false;
     public static boolean isParticlesEnabled = false;
     public static boolean triggerJumpscare = false;
-    
+    public static boolean isAirListEnabled = false; // Переменная на месте
     public static int particleCount = 5;
     public static int particleRadius = 10;
 
@@ -33,12 +30,11 @@ public class AutoRunMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // Регистрация рендеров
         HudRenderCallback.EVENT.register(new Watermark());
+        HudRenderCallback.EVENT.register(new AirListRenderer());
         EspRenderer.register();
         CosmeticRenderer.register();
 
-        // Кнопка открытия меню (Английская R)
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.autorun.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.autorun.general"
         ));
@@ -50,12 +46,10 @@ public class AutoRunMod implements ClientModInitializer {
                 client.setScreen(new AutoRunScreen());
             }
 
-            // --- СПРИНТ ---
             if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) {
                 client.player.setSprinting(true);
             }
 
-            // --- ПОЛЕТ ---
             if (isFlyEnabled) {
                 client.player.getAbilities().allowFlying = true;
                 client.player.getAbilities().flying = true;
@@ -64,7 +58,6 @@ public class AutoRunMod implements ClientModInitializer {
                 client.player.getAbilities().flying = false;
             }
             
-            // --- ЧАСТИЦЫ ---
             if (isParticlesEnabled && client.world != null) {
                 for (int i = 0; i < particleCount; i++) {
                     double offsetX = (random.nextDouble() - 0.5) * 2 * particleRadius;
@@ -75,10 +68,9 @@ public class AutoRunMod implements ClientModInitializer {
                 }
             }
 
-            // --- ДЖАМПСКЕР ---
             if (triggerJumpscare && client.currentScreen == null) {
                 client.setScreen(new JumpscareScreen());
-                triggerJumpscare = false; // Сбрасываем
+                triggerJumpscare = false;
             }
         });
     }
