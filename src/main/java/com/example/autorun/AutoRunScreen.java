@@ -17,7 +17,7 @@ public class AutoRunScreen extends Screen {
         int x = (this.width - 400) / 2;
         int y = (this.height - 260) / 2;
 
-        // Кнопка закрытия (X) - оранжевая для контраста
+        // Кнопка закрытия (X)
         this.addDrawableChild(ButtonWidget.builder(Text.literal("§6X"), button -> this.close())
                 .dimensions(x + 365, y + 10, 25, 20).build());
 
@@ -48,9 +48,17 @@ public class AutoRunScreen extends Screen {
         });
     }
 
+    // --- ГЛАВНОЕ ИСПРАВЛЕНИЕ ---
+    // Переопределяем метод отрисовки фона и оставляем его пустым.
+    // Это отключает встроенное размытие Minecraft, которое ломает VirGL.
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Ничего не делаем. Наш собственный фон будет нарисован ниже.
+    }
+
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // 1. Затемняем игровой мир (этот слой можно оставить полупрозрачным)
+        // 1. Рисуем затемнение поверх игрового мира (без размытия)
         context.fill(0, 0, this.width, this.height, 0x80000000);
 
         int menuWidth = 400;
@@ -58,21 +66,17 @@ public class AutoRunScreen extends Screen {
         int x = (this.width - menuWidth) / 2;
         int y = (this.height - menuHeight) / 2;
 
-        // --- ГЛАВНОЕ ИСПРАВЛЕНИЕ: ЧЕТКИЙ ФОН ---
-        // Вместо полупрозрачного (0xE5...) используем полностью непрозрачный цвет (0xFF...)
-        // Это заставит рендерер отрисовать плотный прямоугольник без "мыла".
+        // 2. Четкий, непрозрачный фон меню
         context.fill(x, y, x + menuWidth, y + menuHeight, 0xFF1A1A1A); 
 
-        // --- ЧЕТКАЯ ОБВОДКА ВСЕГО МЕНЮ ---
-        // Рисуем рамку, чтобы границы меню были видны даже на размытом фоне
-        context.drawBorder(x, y, menuWidth, menuHeight, 0xFF888888); // Светло-серая рамка
+        // 3. Четкая обводка меню
+        context.drawBorder(x, y, menuWidth, menuHeight, 0xFF888888); 
 
-        // --- ЛЕВАЯ ПАНЕЛЬ (Сайдбар) ---
+        // 4. Левая панель (Сайдбар)
         context.fill(x, y, x + 80, y + menuHeight, 0xFF252525);
-        // Обводка левой панели
         context.drawBorder(x, y, 80, menuHeight, 0xFF555555);
 
-        // Текст в сайдбаре (без изменений)
+        // Текст в сайдбаре
         int textY = y + 20;
         context.drawTextWithShadow(this.textRenderer, Text.literal("§6Gravity"), x + 10, textY, 0xFFFFFFFF); textY += 30;
         context.drawTextWithShadow(this.textRenderer, Text.literal("Comfort"), x + 10, textY, 0xFFAAAAAA); textY += 20;
@@ -81,22 +85,15 @@ public class AutoRunScreen extends Screen {
         context.drawTextWithShadow(this.textRenderer, Text.literal("Misc"), x + 10, textY, 0xFFAAAAAA); textY += 20;
         context.drawTextWithShadow(this.textRenderer, Text.literal("Player"), x + 10, textY, 0xFFAAAAAA);
 
-        // --- ПРАВАЯ ЧАСТЬ (Контент) ---
-        // Заголовок
+        // Правая часть (Контент)
         context.drawTextWithShadow(this.textRenderer, Text.literal("Render / HUD"), x + 90, y + 15, 0xFFFFFFFF);
-        
-        // Разделительная линия
         context.fill(x + 90, y + 30, x + 380, y + 31, 0xFF444444); 
-
-        // Настройки
         context.drawTextWithShadow(this.textRenderer, Text.literal("Watermark"), x + 90, y + 40, 0xFFFFFFFF);
         context.drawTextWithShadow(this.textRenderer, Text.literal("Отображение"), x + 90, y + 70, 0xFF888888);
         
         int settingY = y + 90;
-        context.drawTextWithShadow(this.textRenderer, Text.literal("FPS"), x + 90, settingY, 0xFFDDDDDD);
-        settingY += 25;
-        context.drawTextWithShadow(this.textRenderer, Text.literal("Пинг"), x + 90, settingY, 0xFFDDDDDD);
-        settingY += 25;
+        context.drawTextWithShadow(this.textRenderer, Text.literal("FPS"), x + 90, settingY, 0xFFDDDDDD); settingY += 25;
+        context.drawTextWithShadow(this.textRenderer, Text.literal("Пинг"), x + 90, settingY, 0xFFDDDDDD); settingY += 25;
         context.drawTextWithShadow(this.textRenderer, Text.literal("Часы"), x + 90, settingY, 0xFFDDDDDD);
 
         // Подписи к ползункам
