@@ -12,7 +12,7 @@ import org.joml.Matrix4f;
 
 public class CosmeticRenderer {
     public static void register() {
-        WorldRenderEvents.LAST.register(context -> {
+        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
             if (!AutoRunMod.isChinaHatEnabled) return;
             MinecraftClient mc = MinecraftClient.getInstance();
             if (mc.player == null || mc.world == null) return;
@@ -21,7 +21,7 @@ public class CosmeticRenderer {
             Vec3d cameraPos = context.camera().getPos();
             VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
             
-            // ИСПРАВЛЕНО: используем Identifier.of() вместо new Identifier()
+            // Текстура золотого блока
             VertexConsumer consumer = immediate.getBuffer(RenderLayer.getEntitySolid(
                     Identifier.of("minecraft", "textures/block/gold_block.png")
             ));
@@ -34,21 +34,24 @@ public class CosmeticRenderer {
 
                 Vec3d pos = player.getLerpedPos(context.tickCounter().getTickDelta(true));
                 matrices.push();
-                matrices.translate(pos.x, pos.y + player.getHeight() + 0.3, pos.z);
+                // Позиция над головой
+                matrices.translate(pos.x, pos.y + player.getHeight() + 0.2, pos.z);
+                // Вращение за игроком
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getYaw()));
                 
                 Matrix4f matrix = matrices.peek().getPositionMatrix();
                 
+                // Рисуем 3D шляпу (пирамидку)
                 // Основание
-                consumer.vertex(matrix, -0.3f, 0, -0.3f).color(255, 255, 0, 255).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
-                consumer.vertex(matrix, 0.3f, 0, -0.3f).color(255, 255, 0, 255).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
-                consumer.vertex(matrix, 0.3f, 0, 0.3f).color(255, 255, 0, 255).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
-                consumer.vertex(matrix, -0.3f, 0, 0.3f).color(255, 255, 0, 255).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                consumer.vertex(matrix, -0.4f, 0, -0.4f).color(255, 255, 0, 255).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                consumer.vertex(matrix, 0.4f, 0, -0.4f).color(255, 255, 0, 255).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                consumer.vertex(matrix, 0.4f, 0, 0.4f).color(255, 255, 0, 255).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                consumer.vertex(matrix, -0.4f, 0, 0.4f).color(255, 255, 0, 255).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
                 
                 // Верхушка
-                consumer.vertex(matrix, -0.3f, 0, -0.3f).color(255, 200, 0, 255).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
-                consumer.vertex(matrix, 0.3f, 0, -0.3f).color(255, 200, 0, 255).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
-                consumer.vertex(matrix, 0, 0.5f, 0).color(255, 255, 100, 255).texture(0.5f, 0.5f).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                consumer.vertex(matrix, -0.4f, 0, -0.4f).color(255, 200, 0, 255).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                consumer.vertex(matrix, 0.4f, 0, -0.4f).color(255, 200, 0, 255).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                consumer.vertex(matrix, 0, 0.6f, 0).color(255, 255, 100, 255).texture(0.5f, 0.5f).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
 
                 matrices.pop();
             }
