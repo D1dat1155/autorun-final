@@ -3,21 +3,15 @@
   "id": "autorun",
   "version": "1.0.0",
   "name": "AutoRun Mod",
-  "description": "A custom client mod with GUI, Watermark, ESP, Fly and more.",
-  "authors": [
-    "D1dat1155"
-  ],
-  "contact": {},
+  "description": "Простой мод с GUI и функцией автобега.",
+  "authors": ["YourName"],
   "license": "MIT",
-  "icon": "assets/autorun/icon.png",
-  "environment": "*",
+  "environment": "client",
   "entrypoints": {
-    "client": [
-      "com.example.autorun.AutoRunMod"
-    ]
+    "client": ["com.example.autorun.AutoRunMod"]
   },
   "depends": {
-    "fabricloader": ">=0.16.7",
+    "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": "*"
