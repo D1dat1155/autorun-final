@@ -22,7 +22,7 @@ public class EspRenderer {
             VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
             VertexConsumer consumer = immediate.getBuffer(RenderLayer.getLines());
 
-            RenderSystem.disableDepthTest(); // СКВОЗЬ СТЕНЫ
+            RenderSystem.disableDepthTest();
             matrices.push();
             matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
 
