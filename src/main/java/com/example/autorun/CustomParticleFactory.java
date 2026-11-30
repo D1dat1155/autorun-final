@@ -5,7 +5,7 @@ import net.minecraft.client.particle.EndRodParticle;
 
 public class CustomParticleFactory {
     public static void register() {
-        // Используем поведение частицы End Rod, но с нашей текстурой
-        ParticleFactoryRegistry.getInstance().register(CustomParticles.SPARKLE_PARTICLE, EndRodParticle.Provider::new);
+        // В 1.21.1 используется Factory, а не Provider
+        ParticleFactoryRegistry.getInstance().register(CustomParticles.SPARKLE_PARTICLE, EndRodParticle.Factory::new);
     }
 }
