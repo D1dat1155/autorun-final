@@ -18,7 +18,8 @@ public class EspRenderer {
 
             MatrixStack matrices = context.matrixStack();
             Vec3d cameraPos = context.camera().getPos();
-            float tickDelta = context.tickDelta();
+            // ИСПРАВЛЕНО: используем tickCounter() для получения tickDelta
+            float tickDelta = context.tickCounter().getTickDelta(true);
 
             // Получаем буфер для отрисовки линий (без глубины, чтобы видеть сквозь стены)
             VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
