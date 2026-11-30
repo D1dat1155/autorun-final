@@ -6,8 +6,6 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.SliderWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
-// Импорт из Modern UI для скругленных прямоугольников
-import io.github.blocamlimb.modernui.graphics.ExtendedGuiGraphics;
 
 public class AutoRunScreen extends Screen {
 
@@ -29,7 +27,7 @@ public class AutoRunScreen extends Screen {
         int x = (this.width - 400) / 2;
         int y = (this.height - 260) / 2;
 
-        // Левая панель с вкладками
+        // Левая панель с вкладками (стандартные кнопки)
         addTabButton("Render", Tab.RENDER, x + 5, y + 30);
         addTabButton("Player", Tab.PLAYER, x + 5, y + 55);
         addTabButton("Misc", Tab.MISC, x + 5, y + 80);
@@ -43,9 +41,8 @@ public class AutoRunScreen extends Screen {
         this.addDrawableChild(ButtonWidget.builder(Text.literal("§6X"), button -> this.close())
                 .dimensions(x + 365, y + 10, 25, 20).build());
 
-        // Содержимое вкладок
+        // Содержимое вкладки Settings
         if (currentTab == Tab.SETTINGS) {
-            // Ползунок размытия
             this.addDrawableChild(new SliderWidget(x + 100, y + 60, 200, 20, Text.literal("Blur Radius: " + blurRadius), blurRadius / 18.0) {
                 @Override protected void updateMessage() {
                     blurRadius = (int)(this.value * 18);
@@ -54,7 +51,6 @@ public class AutoRunScreen extends Screen {
                 @Override protected void applyValue() {}
             });
 
-            // Ползунок масштаба
             this.addDrawableChild(new SliderWidget(x + 100, y + 100, 200, 20, Text.literal("Menu Scale: " + (int)(menuScale * 100) + "%"), menuScale) {
                 @Override protected void updateMessage() {
                     menuScale = (float) this.value;
@@ -63,7 +59,6 @@ public class AutoRunScreen extends Screen {
                 @Override protected void applyValue() {}
             });
 
-            // Переключатель языка
             this.addDrawableChild(ButtonWidget.builder(Text.literal("Language: " + (isRussian ? "RU" : "EN")), button -> {
                 isRussian = !isRussian;
                 button.setMessage(Text.literal("Language: " + (isRussian ? "RU" : "EN")));
@@ -75,13 +70,6 @@ public class AutoRunScreen extends Screen {
                 button.setMessage(Text.literal(AutoRunMod.isAirListEnabled ? "§aAirList: ON" : "§cAirList: OFF"));
             }).dimensions(x + 90, y + 60, 120, 20).build());
         }
-        // ... (Остальные вкладки, такие как Render, Player, Misc, ESP, Visuals, Jokes остаются по аналогии)
-    }
-
-    // Вспомогательный метод для создания скругленной кнопки
-    private void addRoundedButton(String text, int x, int y, int width, int height, ButtonWidget.PressAction action) {
-        this.addDrawableChild(ButtonWidget.builder(Text.literal(text), action)
-                .dimensions(x, y, width, height).build());
     }
 
     private void addTabButton(String name, Tab tab, int x, int y) {
@@ -93,12 +81,11 @@ public class AutoRunScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Отключаем ванильное размытие, так как у нас есть свой ползунок
+        // Отключаем размытие
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Рендер фона с анимацией
         int bgAlpha = (int)(openProgress * 0x80);
         context.fill(0, 0, this.width, this.height, (bgAlpha << 24) | 0x000000);
 
@@ -110,13 +97,9 @@ public class AutoRunScreen extends Screen {
         // Фон меню (стеклянный)
         context.fillGradient(x, y, x + menuWidth, y + menuHeight, 0xE5101010, 0xE5080808);
 
-        // Отрисовка скругленных элементов
-        ExtendedGuiGraphics gui = new ExtendedGuiGraphics(context);
-        int borderRadius = 8;
+        // Левая панель (просто темный прямоугольник)
+        context.fill(x, y, x + 80, y + menuHeight, 0xE5151515);
 
-        // Левая панель
-        gui.fillRoundedRect(x, y, 80, menuHeight, borderRadius, 0xE5151515);
-        
         // Заголовок
         context.drawTextWithShadow(this.textRenderer, Text.literal("§6Ware Client"), x + 10, y + 10, 0xFFFFFFFF);
 
@@ -129,7 +112,6 @@ public class AutoRunScreen extends Screen {
         };
         context.drawTextWithShadow(this.textRenderer, Text.literal(title), x + 90, y + 15, 0xFFFFFFFF);
 
-        // Пример отрисовки текста для вкладки Settings
         if (currentTab == Tab.SETTINGS) {
             context.drawTextWithShadow(this.textRenderer, Text.literal("Blur Settings"), x + 90, y + 40, 0xFFAAAAAA);
             context.drawTextWithShadow(this.textRenderer, Text.literal("Menu Scale"), x + 90, y + 80, 0xFFAAAAAA);
@@ -143,4 +125,4 @@ public class AutoRunScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-}
+                 }
