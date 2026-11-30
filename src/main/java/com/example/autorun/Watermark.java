@@ -12,11 +12,25 @@ public class Watermark implements HudRenderCallback {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.options.hudHidden) return;
 
-        String text = "Gravity | 570 FPS"; // Пока без реального FPS, чтобы точно собралось
+        int fps = client.getCurrentFps();
+        String text = "Gravity  |  " + fps + " FPS  |  Ping: 23 ms";
 
-        int x = client.getWindow().getScaledWidth() - client.textRenderer.getWidth(text) - 10;
+        // Размеры плашки
+        int width = client.textRenderer.getWidth(text) + 30;
+        int height = 18;
+        
+        // Позиция по центру сверху
+        int x = (client.getWindow().getScaledWidth() / 2) - (width / 2);
         int y = 10;
 
-        drawContext.drawTextWithShadow(client.textRenderer, Text.literal(text), x, y, 0xFFFFFF);
+        // 1. Темный фон плашки
+        drawContext.fill(x, y, x + width, y + height, 0x90000000);
+
+        // 2. Зеленая точка (слева)
+        drawContext.fill(x + 6, y + 6, x + 12, y + 12, 0xFF55FF55);
+
+        // 3. Текст (белый и серый)
+        drawContext.drawTextWithShadow(client.textRenderer, Text.literal("Gravity"), x + 18, y + 5, 0xFF55FF55);
+        drawContext.drawTextWithShadow(client.textRenderer, Text.literal(" | " + fps + " FPS | Ping: 23 ms"), x + 18 + client.textRenderer.getWidth("Gravity"), y + 5, 0xFFFFFF);
     }
 }
