@@ -16,6 +16,23 @@ public class AutoRunMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        // Включаем ватермарку в правом верхнем углу
+net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register(new Watermark());
+
+// Регистрируем кнопку Right Shift для открытия меню
+net.minecraft.client.option.KeyBinding openMenuKey = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(new net.minecraft.client.option.KeyBinding(
+        "key.autorun.menu",
+        net.minecraft.client.util.InputUtil.Type.KEYSYM,
+        org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT, 
+        "category.autorun.general"
+));
+
+// Слушатель: если кнопка нажата — открываем экран CustomMenuScreen
+net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
+    while (openMenuKey.wasPressed()) {
+        client.setScreen(new CustomMenuScreen());
+    }
+});
         // Для 1.21.1 категория бинда - это просто строка
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.autorun.open_gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.autorun"
