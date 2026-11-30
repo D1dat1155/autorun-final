@@ -9,7 +9,8 @@ import net.minecraft.util.math.MathHelper;
 
 public class AutoRunScreen extends Screen {
 
-    private enum Tab { RENDER, PLAYER, MISC, COMFORT, MOVEMENT }
+    // Добавили ESP в список вкладок
+    private enum Tab { RENDER, PLAYER, MISC, ESP, COMFORT, MOVEMENT }
     private Tab currentTab = Tab.RENDER;
 
     // --- НАСТРОЙКИ МЕНЮ ---
@@ -26,27 +27,27 @@ public class AutoRunScreen extends Screen {
         int x = (this.width - 400) / 2;
         int y = (this.height - 260) / 2;
 
-        // Вкладки слева
-        addTabButton("Render", Tab.RENDER, x + 5, y + 35);
-        addTabButton("Player", Tab.PLAYER, x + 5, y + 60);
-        addTabButton("Misc", Tab.MISC, x + 5, y + 85);
-        addTabButton("Comfort", Tab.COMFORT, x + 5, y + 110);
-        addTabButton("Movement", Tab.MOVEMENT, x + 5, y + 135);
+        // Вкладки слева (координаты немного сдвинуты, чтобы влезла новая вкладка ESP)
+        addTabButton("Render", Tab.RENDER, x + 5, y + 30);
+        addTabButton("Player", Tab.PLAYER, x + 5, y + 55);
+        addTabButton("Misc", Tab.MISC, x + 5, y + 80);
+        addTabButton("ESP", Tab.ESP, x + 5, y + 105);
+        addTabButton("Comfort", Tab.COMFORT, x + 5, y + 130);
+        addTabButton("Movement", Tab.MOVEMENT, x + 5, y + 155);
 
         // Кнопка закрытия (X)
         this.addDrawableChild(ButtonWidget.builder(Text.literal("§6X"), button -> this.close())
                 .dimensions(x + 365, y + 10, 25, 20).build());
 
         // --- НАСТРОЙКИ МЕНЮ (Ползунок прозрачности) ---
-        // Добавим его в самый низ, чтобы не мешал
-        this.addDrawableChild(new SliderWidget(x + 300, y + 230, 80, 20, Text.literal("Прозрачность"), menuOpacity) {
+        this.addDrawableChild(new SliderWidget(x + 290, y + 230, 90, 20, Text.literal("Прозрачность"), menuOpacity) {
             @Override
             protected void updateMessage() {
                 this.setMessage(Text.literal("Прозрачность: " + (int)(this.value * 100) + "%"));
             }
             @Override
             protected void applyValue() {
-                menuOpacity = (float) this.value; // Сохраняем значение
+                menuOpacity = (float) this.value; 
             }
         });
 
@@ -83,12 +84,32 @@ public class AutoRunScreen extends Screen {
                 button.setMessage(Text.literal(AutoRunMod.isFlyEnabled ? "§aFly: ON" : "§cFly: OFF"));
             }).dimensions(x + 90, y + 80, 120, 20).build());
         }
+        // --- НОВАЯ ВКЛАДКА ESP ---
+        else if (currentTab == Tab.ESP) {
+            // Главный рубильник ESP
+            this.addDrawableChild(ButtonWidget.builder(Text.literal(AutoRunMod.isEspEnabled ? "§aESP: ON" : "§cESP: OFF"), button -> {
+                AutoRunMod.isEspEnabled = !AutoRunMod.isEspEnabled;
+                button.setMessage(Text.literal(AutoRunMod.isEspEnabled ? "§aESP: ON" : "§cESP: OFF"));
+            }).dimensions(x + 90, y + 60, 120, 20).build());
+
+            // Переключатель 3D Боксов
+            this.addDrawableChild(ButtonWidget.builder(Text.literal(AutoRunMod.espBox ? "§a3D Box: ON" : "§c3D Box: OFF"), button -> {
+                AutoRunMod.espBox = !AutoRunMod.espBox;
+                button.setMessage(Text.literal(AutoRunMod.espBox ? "§a3D Box: ON" : "§c3D Box: OFF"));
+            }).dimensions(x + 90, y + 100, 120, 20).build());
+
+            // Переключатель Трассеров (линий)
+            this.addDrawableChild(ButtonWidget.builder(Text.literal(AutoRunMod.espTracer ? "§aTracer: ON" : "§cTracer: OFF"), button -> {
+                AutoRunMod.espTracer = !AutoRunMod.espTracer;
+                button.setMessage(Text.literal(AutoRunMod.espTracer ? "§aTracer: ON" : "§cTracer: OFF"));
+            }).dimensions(x + 90, y + 140, 120, 20).build());
+        }
     }
 
     private void addTabButton(String name, Tab tab, int x, int y) {
         this.addDrawableChild(ButtonWidget.builder(Text.literal(name), button -> {
             this.currentTab = tab;
-            this.clearAndInit();
+            this.clearAndInit(); // Перерисовываем экран
         }).dimensions(x, y, 70, 20).build());
     }
 
@@ -103,12 +124,12 @@ public class AutoRunScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Отключаем ванильное размытие, чтобы избежать багов на телефоне
+        // Отключаем размытие игры
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // 1. Затемнение фона игры (тоже с учетом анимации)
+        // 1. Затемнение фона игры (с учетом анимации)
         int bgAlpha = (int)(openProgress * 0x80);
         context.fill(0, 0, this.width, this.height, (bgAlpha << 24) | 0x000000);
 
@@ -117,23 +138,23 @@ public class AutoRunScreen extends Screen {
         int x = (this.width - menuWidth) / 2;
         int y = (this.height - menuHeight) / 2;
 
-        // 2. Стеклянный фон меню (полупрозрачный с градиентом)
+        // 2. Стеклянный фон меню
         int menuAlpha = (int)(menuOpacity * openProgress * 255);
         int topColor = (menuAlpha << 24) | 0x202020;
         int bottomColor = (menuAlpha << 24) | 0x101010;
         context.fillGradient(x, y, x + menuWidth, y + menuHeight, topColor, bottomColor);
 
-        // 3. Тонкая светлая рамка (эффект стекла)
+        // 3. Тонкая светлая рамка
         int borderColor = ((int)(menuAlpha * 0.6f) << 24) | 0xAAAAAA;
         context.drawBorder(x, y, menuWidth, menuHeight, borderColor);
 
-        // 4. Левая панель (чуть темнее и плотнее)
+        // 4. Левая панель
         int sidebarAlpha = (int)(0.9f * openProgress * 255);
         context.fill(x, y, x + 80, y + menuHeight, (sidebarAlpha << 24) | 0x151515);
         context.drawBorder(x, y, 80, menuHeight, borderColor);
         context.drawTextWithShadow(this.textRenderer, Text.literal("§6Gravity"), x + 10, y + 10, 0xFFFFFFFF);
 
-        // 5. Заголовок и контент (с анимацией)
+        // 5. Заголовок и контент
         int textAlpha = (int)(openProgress * 255);
         int white = (textAlpha << 24) | 0xFFFFFF;
         int gray = (textAlpha << 24) | 0xAAAAAA;
@@ -142,12 +163,14 @@ public class AutoRunScreen extends Screen {
             case RENDER -> "Render / HUD";
             case PLAYER -> "Player Settings";
             case MISC -> "Misc Settings";
+            case ESP -> "ESP Settings";
             case COMFORT -> "Comfort Settings";
             case MOVEMENT -> "Movement Settings";
         };
         context.drawTextWithShadow(this.textRenderer, Text.literal(title), x + 90, y + 15, white);
         context.fill(x + 90, y + 30, x + 380, y + 31, gray);
 
+        // Отрисовка текста в зависимости от вкладки
         if (currentTab == Tab.RENDER) {
             context.drawTextWithShadow(this.textRenderer, Text.literal("Watermark"), x + 90, y + 40, white);
             context.drawTextWithShadow(this.textRenderer, Text.literal("Отображение"), x + 90, y + 70, gray);
@@ -169,12 +192,19 @@ public class AutoRunScreen extends Screen {
             context.drawTextWithShadow(this.textRenderer, Text.literal("Fly"), x + 90, y + 50, white);
             context.drawTextWithShadow(this.textRenderer, Text.literal("Свободный полёт по воздуху"), x + 90, y + 65, gray);
         }
+        // Текст для новой вкладки ESP
+        else if (currentTab == Tab.ESP) {
+            context.drawTextWithShadow(this.textRenderer, Text.literal("ESP / Wallhack"), x + 90, y + 40, white);
+            
+            context.drawTextWithShadow(this.textRenderer, Text.literal("3D Box"), x + 90, y + 85, white);
+            context.drawTextWithShadow(this.textRenderer, Text.literal("Видеть игроков сквозь стены"), x + 90, y + 125, white);
+        }
 
         // 6. Подвал
         context.drawTextWithShadow(this.textRenderer, Text.literal("Fabric 1.21.1"), x + 10, y + menuHeight - 15, gray);
         context.drawTextWithShadow(this.textRenderer, Text.literal("Right Shift / Esc"), x + 280, y + menuHeight - 15, gray);
 
-        // 7. Отрисовка всех виджетов (кнопки и ползунки)
+        // 7. Отрисовка всех виджетов
         super.render(context, mouseX, mouseY, delta);
     }
 
@@ -182,4 +212,4 @@ public class AutoRunScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-            }
+                     }
