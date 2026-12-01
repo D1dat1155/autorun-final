@@ -1,6 +1,7 @@
 package com.example.autorun;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferUploader;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
@@ -10,8 +11,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
-import net.minecraft.client.gl.ShaderProgram;
-import java.util.function.Supplier;
 
 public class CosmeticRenderer {
     public static void register() {
@@ -23,8 +22,8 @@ public class CosmeticRenderer {
 
             MatrixStack matrices = context.matrixStack();
             Vec3d cameraPos = context.camera().getPos();
-            // В 1.21.1 используем tickCounter().getGameTimeDeltaTicks()
-            float tickDelta = context.tickCounter().getGameTimeDeltaTicks(); 
+            // В 1.21.1 используем просто context.tickDelta()
+            float tickDelta = context.tickDelta(); 
 
             for (PlayerEntity player : client.world.getPlayers()) {
                 // Показываем шляпу всем, включая себя в режиме от 3-го лица
@@ -41,14 +40,14 @@ public class CosmeticRenderer {
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
 
                 // Рисуем шляпу
-                drawHat(matrices, context.consumers());
+                drawHat(matrices);
 
                 matrices.pop();
             }
         });
     }
 
-    private static void drawHat(MatrixStack matrices, VertexConsumerProvider consumers) {
+    private static void drawHat(MatrixStack matrices) {
         // Цвет шляпы (Фиолетовый, как на скрине)
         float r = 0.6f, g = 0.2f, b = 1.0f, a = 0.8f;
         Matrix4f matrix = matrices.peek().getPositionMatrix();
@@ -111,8 +110,8 @@ public class CosmeticRenderer {
         }
 
         // Отрисовка буфера
-        RenderSystem.setShader(ShaderProgram::getPositionColorShader); // Устанавливаем шейдер
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F); // Сбрасываем цвет
+        RenderSystem.setShader(GameRenderer::getPositionColorShader); // Правильный шейдер для 1.21.1
+        RenderSystem.setColor(1.0F, 1.0F, 1.0F, 1.0F); // Сбрасываем цвет
         BufferUploader.drawWithShader(buffer.buildOrThrow()); // Загружаем и рисуем
     }
 }
