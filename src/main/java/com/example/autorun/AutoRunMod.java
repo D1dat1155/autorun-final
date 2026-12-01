@@ -24,7 +24,7 @@ public class AutoRunMod implements ClientModInitializer {
     public static float menuBlue = 0.1f;    
     public static float menuOpacity = 0.85f; 
 
-    // --- ВОЗВРАЩАЕМ ПЕРЕМЕННЫЕ ДЛЯ AIMBOT (чтобы не было ошибки) ---
+    // Настройки Аимбота (чтобы не было ошибок)
     public static float aimBotRange = 5.0f; 
     public static float aimBotSpeed = 0.5f; 
 
