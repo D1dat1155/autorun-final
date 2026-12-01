@@ -17,8 +17,12 @@ public class AutoRunMod implements ClientModInitializer {
     public static boolean isChinaHatEnabled = false, isParticlesEnabled = false, triggerJumpscare = false;
     public static boolean isAirListEnabled = false;
     
+    // --- АИМБОТ ---
+    public static boolean isAimBotEnabled = false; // Включение Аимбота
+    public static float aimBotRange = 5.0f;        // Дистанция
+    public static float aimBotSpeed = 0.5f;        // Скорость наведения
+    
     // --- НАСТРОЙКИ МЕНЮ ---
-    // По умолчанию стоит фиолетовый цвет (как на твоем скрине)
     public static float menuRed = 0.53f, menuGreen = 0.0f, menuBlue = 1.0f, menuOpacity = 0.6f;
     public static int particleCount = 5, particleRadius = 10;
 
@@ -40,8 +44,11 @@ public class AutoRunMod implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) return;
+            
+            // Открытие меню
             while (openGuiKey.wasPressed()) client.setScreen(new AutoRunScreen());
 
+            // --- ЛОГИКА МОДУЛЕЙ ---
             if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) {
                 client.player.setSprinting(true);
             }
@@ -64,6 +71,11 @@ public class AutoRunMod implements ClientModInitializer {
             if (triggerJumpscare && client.currentScreen == null) {
                 client.setScreen(new JumpscareScreen());
                 triggerJumpscare = false;
+            }
+
+            // --- ВЫЗОВ АИМБОТА ---
+            if (isAimBotEnabled) {
+                AimBot.tick(client);
             }
         });
     }
