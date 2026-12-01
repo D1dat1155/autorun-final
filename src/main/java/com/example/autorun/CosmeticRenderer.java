@@ -1,7 +1,7 @@
 package com.example.autorun;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.BufferUploader; // Это ключевой импорт
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
@@ -22,11 +22,9 @@ public class CosmeticRenderer {
 
             MatrixStack matrices = context.matrixStack();
             Vec3d cameraPos = context.camera().getPos();
-            // В 1.21.1 используем просто context.tickDelta()
             float tickDelta = context.tickDelta(); 
 
             for (PlayerEntity player : client.world.getPlayers()) {
-                // Показываем шляпу всем, включая себя в режиме от 3-го лица
                 if (player == client.player && client.options.getPerspective().isFirstPerson()) {
                     continue;
                 }
@@ -39,7 +37,6 @@ public class CosmeticRenderer {
                 matrices.translate(x, y, z);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
 
-                // Рисуем шляпу
                 drawHat(matrices);
 
                 matrices.pop();
@@ -48,17 +45,15 @@ public class CosmeticRenderer {
     }
 
     private static void drawHat(MatrixStack matrices) {
-        // Цвет шляпы (Фиолетовый, как на скрине)
         float r = 0.6f, g = 0.2f, b = 1.0f, a = 0.8f;
         Matrix4f matrix = matrices.peek().getPositionMatrix();
 
-        // Используем Tessellator для рисования конуса и полей
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
 
-        int segments = 12; // Количество сегментов (чем больше, тем круглее)
-        float height = 0.6f; // Высота конуса
-        float radius = 0.4f; // Радиус основания
+        int segments = 12;
+        float height = 0.6f;
+        float radius = 0.4f;
 
         // 1. Рисуем конус (треугольники)
         for (int i = 0; i < segments; i++) {
@@ -70,17 +65,14 @@ public class CosmeticRenderer {
             float x2 = (float) (Math.cos(angle2) * radius);
             float z2 = (float) (Math.sin(angle2) * radius);
 
-            // Вершина конуса (верхушка)
             buffer.vertex(matrix, 0, height, 0).color(r, g, b, a);
-            // Точка на основании
             buffer.vertex(matrix, x1, 0, z1).color(r, g, b, a);
-            // Следующая точка на основании
             buffer.vertex(matrix, x2, 0, z2).color(r, g, b, a);
         }
 
         // 2. Рисуем поля (плоское кольцо)
-        float fieldRadius = 0.55f; // Радиус полей
-        float fieldHeight = -0.02f; // Чуть ниже конуса
+        float fieldRadius = 0.55f;
+        float fieldHeight = -0.02f;
 
         for (int i = 0; i < segments; i++) {
             float angle1 = (float) (2 * Math.PI * i / segments);
@@ -96,22 +88,18 @@ public class CosmeticRenderer {
             float innerX2 = (float) (Math.cos(angle2) * radius);
             float innerZ2 = (float) (Math.sin(angle2) * radius);
 
-            // Внешняя точка
             buffer.vertex(matrix, x1, fieldHeight, z1).color(r, g, b, a);
-            // Внутренняя точка
             buffer.vertex(matrix, innerX1, fieldHeight, innerZ1).color(r, g, b, a);
-            // Следующая внешняя точка
             buffer.vertex(matrix, x2, fieldHeight, z2).color(r, g, b, a);
             
-            // Добиваем второй треугольник для кольца
             buffer.vertex(matrix, x2, fieldHeight, z2).color(r, g, b, a);
             buffer.vertex(matrix, innerX1, fieldHeight, innerZ1).color(r, g, b, a);
             buffer.vertex(matrix, innerX2, fieldHeight, innerZ2).color(r, g, b, a);
         }
 
         // Отрисовка буфера
-        RenderSystem.setShader(GameRenderer::getPositionColorShader); // Правильный шейдер для 1.21.1
-        RenderSystem.setColor(1.0F, 1.0F, 1.0F, 1.0F); // Сбрасываем цвет
-        BufferUploader.drawWithShader(buffer.buildOrThrow()); // Загружаем и рисуем
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        BufferUploader.drawWithShader(buffer.buildOrThrow()); 
     }
 }
