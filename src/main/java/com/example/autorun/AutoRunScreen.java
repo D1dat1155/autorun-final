@@ -75,7 +75,6 @@ public class AutoRunScreen extends Screen {
             this.addDrawableChild(new RoundedButton(x + 120, y + 90, 150, 20, Text.literal(AutoRunMod.isParticlesEnabled ? "§aParticles: ON" : "§cParticles: OFF"), b -> {
                 AutoRunMod.isParticlesEnabled = !AutoRunMod.isParticlesEnabled; b.setMessage(Text.literal(AutoRunMod.isParticlesEnabled ? "§aParticles: ON" : "§cParticles: OFF"));
             }));
-            // КНОПКА X-RAY
             this.addDrawableChild(new RoundedButton(x + 120, y + 120, 150, 20, Text.literal(AutoRunMod.isXRayEnabled ? "§aX-Ray: ON" : "§cX-Ray: OFF"), b -> {
                 AutoRunMod.isXRayEnabled = !AutoRunMod.isXRayEnabled; b.setMessage(Text.literal(AutoRunMod.isXRayEnabled ? "§aX-Ray: ON" : "§cX-Ray: OFF"));
             }));
@@ -101,7 +100,6 @@ public class AutoRunScreen extends Screen {
             this.addDrawableChild(new RoundedButton(x + 120, y + 120, 150, 20, Text.literal("§cTRIGGER JUMPSCARE"), b -> {
                 AutoRunMod.triggerJumpscare = true;
             }));
-            // КНОПКА ОБХОДА CUBECRAFT
             this.addDrawableChild(new RoundedButton(x + 120, y + 150, 150, 20, Text.literal(AutoRunMod.isCubeCraftBypassEnabled ? "§aCC Bypass: ON" : "§cCC Bypass: OFF"), b -> {
                 AutoRunMod.isCubeCraftBypassEnabled = !AutoRunMod.isCubeCraftBypassEnabled; b.setMessage(Text.literal(AutoRunMod.isCubeCraftBypassEnabled ? "§aCC Bypass: ON" : "§cCC Bypass: OFF"));
             }));
@@ -186,4 +184,4 @@ public class AutoRunScreen extends Screen {
         return super.mouseClicked(mouseX, mouseY, button);
     }
     @Override public boolean shouldPause() { return false; }
-    }
+                                   }
