@@ -19,10 +19,14 @@ public class AutoRunMod implements ClientModInitializer {
     public static int particleCount = 5, particleRadius = 10;
 
     // --- НАСТРОЙКИ МЕНЮ (ЦВЕТ И ПРОЗРАЧНОСТЬ) ---
-    public static float menuRed = 0.1f;     // Красный (0.0 - 1.0)
-    public static float menuGreen = 0.1f;   // Зеленый (0.0 - 1.0)
-    public static float menuBlue = 0.1f;    // Синий (0.0 - 1.0)
-    public static float menuOpacity = 0.85f; // Прозрачность/Размытие (0.0 - 1.0)
+    public static float menuRed = 0.1f;     
+    public static float menuGreen = 0.1f;   
+    public static float menuBlue = 0.1f;    
+    public static float menuOpacity = 0.85f; 
+
+    // --- ВОЗВРАЩАЕМ ПЕРЕМЕННЫЕ ДЛЯ AIMBOT (чтобы не было ошибки) ---
+    public static float aimBotRange = 5.0f; 
+    public static float aimBotSpeed = 0.5f; 
 
     private static KeyBinding openGuiKey;
     private static final Random random = new Random();
