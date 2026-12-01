@@ -1,10 +1,10 @@
 package com.example.autorun;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferUploader; // Это ключевой импорт
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.*;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
@@ -22,9 +22,14 @@ public class CosmeticRenderer {
 
             MatrixStack matrices = context.matrixStack();
             Vec3d cameraPos = context.camera().getPos();
-            float tickDelta = context.tickDelta(); 
+            float tickDelta = context.tickDelta();
+
+            // Получаем провайдер вершин из контекста — это правильный способ для Fabric
+            VertexConsumerProvider consumers = context.consumers();
+            if (consumers == null) return;
 
             for (PlayerEntity player : client.world.getPlayers()) {
+                // Шляпа видна всем, включая тебя в режиме от 3-го лица
                 if (player == client.player && client.options.getPerspective().isFirstPerson()) {
                     continue;
                 }
@@ -37,23 +42,25 @@ public class CosmeticRenderer {
                 matrices.translate(x, y, z);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
 
-                drawHat(matrices);
+                // Рисуем шляпу, передавая ей провайдер вершин
+                drawHat(matrices, consumers);
 
                 matrices.pop();
             }
         });
     }
 
-    private static void drawHat(MatrixStack matrices) {
+    private static void drawHat(MatrixStack matrices, VertexConsumerProvider consumers) {
+        // Цвет шляпы (Фиолетовый, как на скрине)
         float r = 0.6f, g = 0.2f, b = 1.0f, a = 0.8f;
         Matrix4f matrix = matrices.peek().getPositionMatrix();
 
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder buffer = tessellator.begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
+        // Используем RenderLayer, который поддерживает цветные вершины
+        VertexConsumer consumer = consumers.getBuffer(RenderLayer.getDebugFilledBox());
 
-        int segments = 12;
-        float height = 0.6f;
-        float radius = 0.4f;
+        int segments = 12; // Количество сегментов
+        float height = 0.6f; // Высота конуса
+        float radius = 0.4f;  // Радиус основания
 
         // 1. Рисуем конус (треугольники)
         for (int i = 0; i < segments; i++) {
@@ -65,14 +72,17 @@ public class CosmeticRenderer {
             float x2 = (float) (Math.cos(angle2) * radius);
             float z2 = (float) (Math.sin(angle2) * radius);
 
-            buffer.vertex(matrix, 0, height, 0).color(r, g, b, a);
-            buffer.vertex(matrix, x1, 0, z1).color(r, g, b, a);
-            buffer.vertex(matrix, x2, 0, z2).color(r, g, b, a);
+            // Вершина конуса (верхушка)
+            consumer.vertex(matrix, 0, height, 0).color(r, g, b, a);
+            // Точка на основании
+            consumer.vertex(matrix, x1, 0, z1).color(r, g, b, a);
+            // Следующая точка на основании
+            consumer.vertex(matrix, x2, 0, z2).color(r, g, b, a);
         }
 
         // 2. Рисуем поля (плоское кольцо)
-        float fieldRadius = 0.55f;
-        float fieldHeight = -0.02f;
+        float fieldRadius = 0.55f; // Радиус полей
+        float fieldHeight = -0.02f; // Чуть ниже конуса
 
         for (int i = 0; i < segments; i++) {
             float angle1 = (float) (2 * Math.PI * i / segments);
@@ -82,24 +92,23 @@ public class CosmeticRenderer {
             float z1 = (float) (Math.sin(angle1) * fieldRadius);
             float x2 = (float) (Math.cos(angle2) * fieldRadius);
             float z2 = (float) (Math.sin(angle2) * fieldRadius);
-            
+
             float innerX1 = (float) (Math.cos(angle1) * radius);
             float innerZ1 = (float) (Math.sin(angle1) * radius);
             float innerX2 = (float) (Math.cos(angle2) * radius);
             float innerZ2 = (float) (Math.sin(angle2) * radius);
 
-            buffer.vertex(matrix, x1, fieldHeight, z1).color(r, g, b, a);
-            buffer.vertex(matrix, innerX1, fieldHeight, innerZ1).color(r, g, b, a);
-            buffer.vertex(matrix, x2, fieldHeight, z2).color(r, g, b, a);
-            
-            buffer.vertex(matrix, x2, fieldHeight, z2).color(r, g, b, a);
-            buffer.vertex(matrix, innerX1, fieldHeight, innerZ1).color(r, g, b, a);
-            buffer.vertex(matrix, innerX2, fieldHeight, innerZ2).color(r, g, b, a);
-        }
+            // Внешняя точка
+            consumer.vertex(matrix, x1, fieldHeight, z1).color(r, g, b, a);
+            // Внутренняя точка
+            consumer.vertex(matrix, innerX1, fieldHeight, innerZ1).color(r, g, b, a);
+            // Следующая внешняя точка
+            consumer.vertex(matrix, x2, fieldHeight, z2).color(r, g, b, a);
 
-        // Отрисовка буфера
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        RenderSystem.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        BufferUploader.drawWithShader(buffer.buildOrThrow()); 
+            // Второй треугольник для кольца
+            consumer.vertex(matrix, x2, fieldHeight, z2).color(r, g, b, a);
+            consumer.vertex(matrix, innerX1, fieldHeight, innerZ1).color(r, g, b, a);
+            consumer.vertex(matrix, innerX2, fieldHeight, innerZ2).color(r, g, b, a);
+        }
     }
 }
