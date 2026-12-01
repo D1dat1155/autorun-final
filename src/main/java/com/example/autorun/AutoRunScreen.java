@@ -9,8 +9,6 @@ import net.minecraft.text.Text;
 public class AutoRunScreen extends Screen {
     private enum Tab { COMBAT, MOVEMENT, VISUALS, TARGETS, MISC, SETTINGS }
     private Tab currentTab = Tab.COMBAT;
-    
-    // Флаг для открытия палитры цветов
     private boolean showColorPicker = false;
 
     public AutoRunScreen() { super(Text.literal("")); }
@@ -21,6 +19,7 @@ public class AutoRunScreen extends Screen {
         int x = (this.width - 450) / 2;
         int y = (this.height - 280) / 2;
 
+        // Вкладки
         addTabButton("Combat", Tab.COMBAT, x + 5, y + 40);
         addTabButton("Movement", Tab.MOVEMENT, x + 5, y + 65);
         addTabButton("Visuals", Tab.VISUALS, x + 5, y + 90);
@@ -29,20 +28,19 @@ public class AutoRunScreen extends Screen {
         addTabButton("Settings", Tab.SETTINGS, x + 5, y + 235);
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("§cX"), button -> this.close())
-                .dimensions(x + 425, y + 10, 20, 20).build());
+                .dimensions(x + 420, y + 10, 20, 20).build());
 
-        // --- ВКЛАДКА SETTINGS ---
+        // Содержимое вкладки SETTINGS
         if (currentTab == Tab.SETTINGS) {
-            
-            // Кнопка "Размытие" (Прозрачность)
-            this.addDrawableChild(new SliderWidget(x + 120, y + 70, 200, 20, Text.literal("Прозрачность: " + (int)(AutoRunMod.menuOpacity * 100) + "%"), AutoRunMod.menuOpacity) {
-                @Override protected void updateMessage() { AutoRunMod.menuOpacity = (float)this.value; this.setMessage(Text.literal("Прозрачность: " + (int)(AutoRunMod.menuOpacity * 100) + "%")); }
+            // Ползунок прозрачности (Размытие)
+            this.addDrawableChild(new SliderWidget(x + 120, y + 70, 200, 20, Text.literal("Размытие/Прозрачность: " + (int)(AutoRunMod.menuOpacity * 100) + "%"), AutoRunMod.menuOpacity) {
+                @Override protected void updateMessage() { AutoRunMod.menuOpacity = (float)this.value; this.setMessage(Text.literal("Размытие/Прозрачность: " + (int)(AutoRunMod.menuOpacity * 100) + "%")); }
                 @Override protected void applyValue() {}
             });
 
-            // КНОПКА ОТКРЫТИЯ ПАЛИТРЫ ЦВЕТОВ
+            // Кнопка вызова палитры
             this.addDrawableChild(ButtonWidget.builder(Text.literal("Цвет меню..."), button -> {
-                this.showColorPicker = !this.showColorPicker; // Переключаем палитру
+                this.showColorPicker = !this.showColorPicker;
             }).dimensions(x + 120, y + 110, 200, 20).build());
         }
         else if (currentTab == Tab.COMBAT) {
@@ -55,33 +53,34 @@ public class AutoRunScreen extends Screen {
     private void addTabButton(String name, Tab tab, int x, int y) {
         this.addDrawableChild(ButtonWidget.builder(Text.literal(name), button -> { 
             this.currentTab = tab; 
-            this.showColorPicker = false; // Закрываем палитру при смене вкладки
+            this.showColorPicker = false;
             this.clearAndInit(); 
         }).dimensions(x, y, 90, 20).build());
     }
 
-    // --- МЕТОДЫ ДЛЯ РИСОВАНИЯ ЗАКРУГЛЕННЫХ УГЛОВ ---
+    // --- АЛГОРИТМ РИСОВАНИЯ ЗАКРУГЛЕННЫХ УГЛОВ ---
     private void drawRoundedRect(DrawContext context, int x, int y, int width, int height, int color) {
-        context.fill(x + 2, y, x + width - 2, y + height, color);
-        context.fill(x, y + 2, x + width, y + height - 2, color);
-    }
-
-    private void drawRoundedBorder(DrawContext context, int x, int y, int width, int height, int color) {
-        context.fill(x + 2, y, x + width - 2, y + 1, color); // Верх
-        context.fill(x + 2, y + height - 1, x + width - 2, y + height, color); // Низ
-        context.fill(x, y + 2, x + 1, y + height - 2, color); // Лево
-        context.fill(x + width - 1, y + 2, x + width, y + height - 2, color); // Право
-        // Углы
-        context.fill(x + 1, y + 1, x + 2, y + 2, color);
-        context.fill(x + width - 2, y + 1, x + width - 1, y + 2, color);
-        context.fill(x + 1, y + height - 2, x + 2, y + height - 1, color);
-        context.fill(x + width - 2, y + height - 2, x + width - 1, y + height - 1, color);
+        int r = 6; // Радиус закругления
+        // Центральные части
+        context.fill(x + r, y, x + width - r, y + height, color);
+        context.fill(x, y + r, x + r, y + height - r, color);
+        context.fill(x + width - r, y + r, x + width, y + height - r, color);
+        
+        // Углы (рисуем пиксельные круги)
+        for (int i = 0; i < r; i++) {
+            int offset = r - i;
+            context.fill(x + r - i, y + r - offset, x + r, y + r - offset + 1, color); // Верх-лево
+            context.fill(x + width - r, y + r - offset, x + width - r + i, y + r - offset + 1, color); // Верх-право
+            context.fill(x + r - i, y + height - r + offset - 1, x + r, y + height - r + offset, color); // Низ-лево
+            context.fill(x + width - r, y + height - r + offset - 1, x + width - r + i, y + height - r + offset, color); // Низ-право
+        }
     }
 
     @Override public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {}
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Затемнение фона игры
         context.fill(0, 0, this.width, this.height, 0x80000000);
 
         int w = 450;
@@ -89,21 +88,20 @@ public class AutoRunScreen extends Screen {
         int x = (this.width - w) / 2;
         int y = (this.height - h) / 2;
 
-        // Цвет из настроек
+        // Получаем цвет из настроек
         int r = (int)(AutoRunMod.menuRed * 255);
         int g = (int)(AutoRunMod.menuGreen * 255);
         int b = (int)(AutoRunMod.menuBlue * 255);
         int a = (int)(AutoRunMod.menuOpacity * 255);
         int bgColor = (a << 24) | (r << 16) | (g << 8) | b;
 
-        // --- РИСУЕМ ЗАКРУГЛЕННОЕ МЕНЮ ---
+        // Рисуем ЗАКРУГЛЕННОЕ меню
         drawRoundedRect(context, x, y, w, h, bgColor);
-        drawRoundedBorder(context, x, y, w, h, 0xFF333333);
-
-        // Левая панель (тоже закругляем)
+        
+        // Рисуем ЗАКРУГЛЕННУЮ левую панель
         drawRoundedRect(context, x, y, 100, h, 0xE50A0A0A);
-        drawRoundedBorder(context, x, y, 100, h, 0xFF222222);
 
+        // Текст
         context.drawTextWithShadow(this.textRenderer, Text.literal("§l§6Gravity"), x + 15, y + 15, 0xFFFFFFFF);
         context.fill(x + 15, y + 30, x + 85, y + 31, 0xFF333333);
 
@@ -117,32 +115,25 @@ public class AutoRunScreen extends Screen {
             context.drawTextWithShadow(this.textRenderer, Text.literal("Настройки интерфейса"), x + 120, y + 50, 0xFFAAAAAA);
         }
 
-        // --- РИСУЕМ ПАЛИТРУ ЦВЕТОВ (ПОВЕРХ МЕНЮ) ---
+        // --- ПАЛИТРА ЦВЕТОВ (ПОВЕРХ МЕНЮ) ---
         if (showColorPicker) {
             int px = x + 120;
             int py = y + 140;
             int pw = 200;
-            int ph = 100;
+            int ph = 90;
 
             // Фон палитры (тоже закругленный)
             drawRoundedRect(context, px, py, pw, ph, 0xFF151515);
-            drawRoundedBorder(context, px, py, pw, ph, 0xFF555555);
 
             context.drawTextWithShadow(this.textRenderer, Text.literal("Выберите цвет:"), px + 10, py + 10, 0xFFFFFFFF);
 
-            // Рисуем квадратики с цветами
-            // Красный
-            context.fill(px + 10, py + 30, px + 30, py + 50, 0xFFFF0000);
-            // Зеленый
-            context.fill(px + 40, py + 30, px + 60, py + 50, 0xFF00FF00);
-            // Синий
-            context.fill(px + 70, py + 30, px + 90, py + 50, 0xFF0000FF);
-            // Фиолетовый (по умолчанию)
-            context.fill(px + 100, py + 30, px + 120, py + 50, 0xFF8800FF);
-            // Белый
-            context.fill(px + 130, py + 30, px + 150, py + 50, 0xFFFFFFFF);
-            // Черный/Темный
-            context.fill(px + 160, py + 30, px + 180, py + 50, 0xFF1A1A1A);
+            // Квадратики цветов
+            context.fill(px + 10, py + 30, px + 30, py + 50, 0xFFFF0000); // Красный
+            context.fill(px + 40, py + 30, px + 60, py + 50, 0xFF00FF00); // Зеленый
+            context.fill(px + 70, py + 30, px + 90, py + 50, 0xFF0000FF); // Синий
+            context.fill(px + 100, py + 30, px + 120, py + 50, 0xFF8800FF); // Фиолетовый
+            context.fill(px + 130, py + 30, px + 150, py + 50, 0xFFFFFFFF); // Белый
+            context.fill(px + 160, py + 30, px + 180, py + 50, 0xFF1A1A1A); // Темный
         }
 
         super.render(context, mouseX, mouseY, delta);
@@ -157,30 +148,24 @@ public class AutoRunScreen extends Screen {
             int px = x + 120;
             int py = y + 140;
 
-            // Проверяем, попал ли клик в квадратики (размер 20х20)
+            // Проверяем клики по квадратикам
             if (mouseX >= px + 10 && mouseX <= px + 30 && mouseY >= py + 30 && mouseY <= py + 50) {
-                AutoRunMod.menuRed = 1.0f; AutoRunMod.menuGreen = 0.0f; AutoRunMod.menuBlue = 0.0f; // Красный
-                showColorPicker = false; return true;
+                AutoRunMod.menuRed = 1.0f; AutoRunMod.menuGreen = 0.0f; AutoRunMod.menuBlue = 0.0f; showColorPicker = false; return true;
             }
             if (mouseX >= px + 40 && mouseX <= px + 60 && mouseY >= py + 30 && mouseY <= py + 50) {
-                AutoRunMod.menuRed = 0.0f; AutoRunMod.menuGreen = 1.0f; AutoRunMod.menuBlue = 0.0f; // Зеленый
-                showColorPicker = false; return true;
+                AutoRunMod.menuRed = 0.0f; AutoRunMod.menuGreen = 1.0f; AutoRunMod.menuBlue = 0.0f; showColorPicker = false; return true;
             }
             if (mouseX >= px + 70 && mouseX <= px + 90 && mouseY >= py + 30 && mouseY <= py + 50) {
-                AutoRunMod.menuRed = 0.0f; AutoRunMod.menuGreen = 0.0f; AutoRunMod.menuBlue = 1.0f; // Синий
-                showColorPicker = false; return true;
+                AutoRunMod.menuRed = 0.0f; AutoRunMod.menuGreen = 0.0f; AutoRunMod.menuBlue = 1.0f; showColorPicker = false; return true;
             }
             if (mouseX >= px + 100 && mouseX <= px + 120 && mouseY >= py + 30 && mouseY <= py + 50) {
-                AutoRunMod.menuRed = 0.53f; AutoRunMod.menuGreen = 0.0f; AutoRunMod.menuBlue = 1.0f; // Фиолетовый
-                showColorPicker = false; return true;
+                AutoRunMod.menuRed = 0.53f; AutoRunMod.menuGreen = 0.0f; AutoRunMod.menuBlue = 1.0f; showColorPicker = false; return true;
             }
             if (mouseX >= px + 130 && mouseX <= px + 150 && mouseY >= py + 30 && mouseY <= py + 50) {
-                AutoRunMod.menuRed = 1.0f; AutoRunMod.menuGreen = 1.0f; AutoRunMod.menuBlue = 1.0f; // Белый
-                showColorPicker = false; return true;
+                AutoRunMod.menuRed = 1.0f; AutoRunMod.menuGreen = 1.0f; AutoRunMod.menuBlue = 1.0f; showColorPicker = false; return true;
             }
             if (mouseX >= px + 160 && mouseX <= px + 180 && mouseY >= py + 30 && mouseY <= py + 50) {
-                AutoRunMod.menuRed = 0.1f; AutoRunMod.menuGreen = 0.1f; AutoRunMod.menuBlue = 0.1f; // Темный
-                showColorPicker = false; return true;
+                AutoRunMod.menuRed = 0.1f; AutoRunMod.menuGreen = 0.1f; AutoRunMod.menuBlue = 0.1f; showColorPicker = false; return true;
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
