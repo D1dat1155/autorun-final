@@ -11,13 +11,13 @@ import org.lwjgl.glfw.GLFW;
 public class AutoRunMod implements ClientModInitializer {
     public static final String MOD_ID = "autorun";
 
-    // --- ПЕРЕМЕННЫЕ ДЛЯ ТВОЕГО МЕНЮ (Все, что просит AutoRunScreen) ---
+    // --- Основные настройки ---
+    public static boolean autoRunEnabled = false;
     public static boolean isSprintEnabled = false;
     public static boolean isAimBotEnabled = false;
     public static boolean isFlyEnabled = false;
     public static boolean isChinaHatEnabled = false;
     public static boolean isParticlesEnabled = false;
-    public static boolean isXRayEnabled = false;
     public static boolean isEspEnabled = false;
     public static boolean espBox = false;
     public static boolean espSkeleton = false;
@@ -26,26 +26,26 @@ public class AutoRunMod implements ClientModInitializer {
     public static boolean isCubeCraftBypassEnabled = false;
     public static boolean triggerJumpscare = false;
 
-    // Настройки меню (прозрачность и цвета)
+    // --- Настройки X-Ray (Выбор руд) ---
+    public static boolean isXRayEnabled = false;
+    public static boolean xrayDiamond = true;
+    public static boolean xrayIron = false;
+    public static boolean xrayGold = false;
+    public static boolean xrayAncientDebris = false;
+
+    // --- Настройки меню ---
     public static float menuOpacity = 0.8f;
     public static float menuRed = 0.1f;
     public static float menuGreen = 0.1f;
     public static float menuBlue = 0.1f;
 
-    // --- СТАРЫЕ ПЕРЕМЕННЫЕ ---
-    public static boolean autoRunEnabled = false;
-    public static float aimBotRange = 4.5f;
-    public static float aimBotSpeed = 1.0f;
-
     private static KeyBinding openGuiKey;
-    private static boolean keysPressedByMod = false;
 
     @Override
     public void onInitializeClient() {
-        // Твой ESP
         EspRenderer.register(); 
+        CosmeticRenderer.register();
 
-        // Кнопка открытия меню (Right Shift)
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.autorun.open_gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.autorun"
         ));
@@ -56,7 +56,6 @@ public class AutoRunMod implements ClientModInitializer {
             }
             if (client.player == null) return;
             
-            // Логика автобега и спринта
             if (client.currentScreen != null) {
                 releaseMovementKeys(client);
                 return;
@@ -64,19 +63,17 @@ public class AutoRunMod implements ClientModInitializer {
             if (autoRunEnabled || isSprintEnabled) {
                 client.options.forwardKey.setPressed(true);
                 client.options.sprintKey.setPressed(true);
-                keysPressedByMod = true;
-            } else if (keysPressedByMod) {
+            } else {
                 releaseMovementKeys(client);
-                keysPressedByMod = false;
             }
         });
     }
 
     private static void releaseMovementKeys(MinecraftClient client) {
         if (client.options != null) {
+            if (!client.options.forwardKey.isPressed() && !client.options.sprintKey.isPressed()) return;
             client.options.forwardKey.setPressed(false);
             client.options.sprintKey.setPressed(false);
         }
-        keysPressedByMod = false;
     }
 }
