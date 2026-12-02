@@ -11,7 +11,7 @@ public class AutoRunScreen extends Screen {
     private enum Tab { COMBAT, MOVEMENT, VISUALS, TARGETS, MISC, SETTINGS }
     private Tab currentTab = Tab.COMBAT;
     private boolean showColorPicker = false;
-    private boolean isDraggingHud = false; // Флаг для перетаскивания
+    private boolean isDraggingHud = false;
 
     public AutoRunScreen() { super(Text.literal("")); }
 
@@ -75,7 +75,6 @@ public class AutoRunScreen extends Screen {
             this.addDrawableChild(new RoundedButton(x + 120, y + 90, 150, 20, Text.literal(AutoRunMod.isParticlesEnabled ? "§aParticles: ON" : "§cParticles: OFF"), b -> {
                 AutoRunMod.isParticlesEnabled = !AutoRunMod.isParticlesEnabled; b.setMessage(Text.literal(AutoRunMod.isParticlesEnabled ? "§aParticles: ON" : "§cParticles: OFF"));
             }));
-            // Кнопка Target HUD
             this.addDrawableChild(new RoundedButton(x + 120, y + 120, 150, 20, Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"), b -> {
                 AutoRunMod.isTargetHudEnabled = !AutoRunMod.isTargetHudEnabled; b.setMessage(Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"));
             }));
@@ -153,17 +152,17 @@ public class AutoRunScreen extends Screen {
         context.drawTextWithShadow(this.textRenderer, Text.literal(title), x + 120, y + 25, 0xFFFFFFFF);
         context.fill(x + 120, y + 40, x + w - 20, y + 41, 0xFF333333);
 
-        // --- ПЕРЕТАСКИВАЕМЫЙ HUD В НАСТРОЙКАХ ---
+        // --- ОБНОВЛЕННЫЙ ПРЕВЬЮ HUD В НАСТРОЙКАХ ---
         if (currentTab == Tab.SETTINGS) {
             context.drawTextWithShadow(this.textRenderer, Text.literal("Перетащи карточку HUD:"), x + 120, y + 150, 0xFFAAAAAA);
             
-            // Рисуем превью HUD
             int hx = AutoRunMod.hudX;
             int hy = AutoRunMod.hudY;
-            drawRoundedRect(context, hx, hy, 120, 40, 0xFF202020); // Темный фон
-            context.drawTextWithShadow(this.textRenderer, Text.literal("Target HUD"), hx + 5, hy + 5, 0xFFFFFFFF);
-            context.fill(hx + 5, hy + 20, hx + 115, hy + 30, 0xFFFF0000); // Красный фон
-            context.fill(hx + 5, hy + 20, hx + 65, hy + 30, 0xFF00FF00); // Зеленое хп
+            // Рисуем макет нового HUD
+            drawRoundedRect(context, hx, hy, 140, 45, 0x90000000);
+            context.drawTextWithShadow(this.textRenderer, Text.literal("Target HUD"), hx + 42, hy + 6, 0xFFFFFFFF);
+            context.fill(hx + 42, hy + 32, hx + 132, hy + 38, 0xFF550000); // Красный фон
+            context.fill(hx + 42, hy + 32, hx + 87, hy + 38, 0xFF55FF55); // Зеленое ХП
         }
 
         if (showColorPicker) {
@@ -182,15 +181,14 @@ public class AutoRunScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        // Логика клика по превью HUD в настройках
+        // Зона перетаскивания нового HUD (140x45)
         if (currentTab == Tab.SETTINGS && button == 0) {
-            if (mouseX >= AutoRunMod.hudX && mouseX <= AutoRunMod.hudX + 120 && mouseY >= AutoRunMod.hudY && mouseY <= AutoRunMod.hudY + 40) {
+            if (mouseX >= AutoRunMod.hudX && mouseX <= AutoRunMod.hudX + 140 && mouseY >= AutoRunMod.hudY && mouseY <= AutoRunMod.hudY + 45) {
                 isDraggingHud = true;
                 return true;
             }
         }
 
-        // Логика палитры
         if (showColorPicker && button == 0) {
             int x = (this.width - 450) / 2, y = (this.height - 280) / 2;
             int px = x + 120, py = y + 140;
@@ -207,8 +205,8 @@ public class AutoRunScreen extends Screen {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         if (isDraggingHud) {
-            AutoRunMod.hudX = (int) mouseX - 60; // Центрируем относительно курсора
-            AutoRunMod.hudY = (int) mouseY - 20;
+            AutoRunMod.hudX = (int) mouseX - 70; // Центрируем (половина ширины 140)
+            AutoRunMod.hudY = (int) mouseY - 22; // Центрируем (половина высоты 45)
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
@@ -221,4 +219,4 @@ public class AutoRunScreen extends Screen {
     }
 
     @Override public boolean shouldPause() { return false; }
-                }
+                                       }
