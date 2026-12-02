@@ -5,10 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
   "client": [
-  "TitleScreenMixin",
-  "XRayMixin" 
-],
-    "XRayMixin"
+    "HeldItemRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
