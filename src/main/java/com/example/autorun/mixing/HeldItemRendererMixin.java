@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(HeldItemRenderer.class)
@@ -22,32 +23,28 @@ public abstract class HeldItemRendererMixin {
     @Shadow
     protected abstract void applySwingOffset(MatrixStack matrices, Arm arm, float swingProgress);
 
-    // Инжектимся ПОСЛЕ вызова applyEquipOffset с ordinal = 2 (как в ViaFabricPlus)
-    @Inject(method = "renderFirstPersonItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/item/HeldItemRenderer;applyEquipOffset(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/util/Arm;F)V", ordinal = 2, shift = At.Shift.AFTER))
-    private void onRenderItem(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
-        // Работаем только для главной руки и если режим не "Default"
+    // Инжектимся ПОСЛЕ рендера предмета, используя срез (Slice), как в ViaFabricPlus
+    @Inject(method = "renderFirstPersonItem", slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;getUseAction()Lnet/minecraft/util/UseAction;")), at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/item/HeldItemRenderer;renderItem(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/json/ModelTransformationMode;ZLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V"))
+    private void onRenderFirstPersonItem(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
+        
         if (hand == Hand.MAIN_HAND && AutoRunMod.swingMode != 0) {
-            
             // Если взмах не активен, ничего не делаем
             if (swingProgress <= 0.0F) return;
 
             // Применяем нашу кастомную анимацию
             switch (AutoRunMod.swingMode) {
                 case 1 -> { // Режим "Сбоку" (Sideways)
-                    // Смещение вбок и поворот, чтобы меч уходил в сторону
                     float f = MathHelper.sin(swingProgress * swingProgress * (float)Math.PI);
                     matrices.translate(0.2F, -0.1F, f * 0.4F);
                     matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(70.0F * swingProgress));
                     matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(30.0F * swingProgress));
                 }
                 case 2 -> { // Режим "Сверху" (Overhead)
-                    // Поднятие вверх и рубящий удар
                     float f = MathHelper.sin(swingProgress * swingProgress * (float)Math.PI);
                     matrices.translate(0.0F, f * 0.3F, 0.0F);
                     matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-80.0F * swingProgress));
                 }
                 case 3 -> { // Режим "Вращение" (Spin)
-                    // Полный оборот вокруг оси X
                     matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(360.0F * swingProgress));
                 }
                 default -> { /* Ничего не делаем */ }
