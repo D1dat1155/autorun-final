@@ -3,77 +3,87 @@ package com.example.autorun;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.client.MinecraftClient;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.hit.EntityHitResult;
 import org.lwjgl.glfw.GLFW;
+import java.util.Random;
 
 public class AutoRunMod implements ClientModInitializer {
-    public static final String MOD_ID = "autorun";
+    
+    // --- МОДУЛИ ---
+    public static boolean isWatermarkEnabled = true, isSprintEnabled = false, isFlyEnabled = false;
+    public static boolean isEspEnabled = false, espBox = true, espSkeleton = true;
+    public static boolean isChinaHatEnabled = false, isParticlesEnabled = false, triggerJumpscare = false;
+    public static boolean isAirListEnabled = false, isAimBotEnabled = false;
+    
+    // --- TARGET HUD ---
+    public static boolean isTargetHudEnabled = false;
+    public static LivingEntity targetEntity = null;
+    public static int hudX = 100, hudY = 100;
 
-    // --- Основные настройки ---
-    public static boolean autoRunEnabled = false;
-    public static boolean isSprintEnabled = false;
-    public static boolean isAimBotEnabled = false;
-    public static boolean isFlyEnabled = false;
-    public static boolean isChinaHatEnabled = false;
-    public static boolean isParticlesEnabled = false;
-    public static boolean isEspEnabled = false;
-    public static boolean espBox = false;
-    public static boolean espSkeleton = false;
-    public static boolean isWatermarkEnabled = false;
-    public static boolean isAirListEnabled = false;
-    public static boolean isCubeCraftBypassEnabled = false;
-    public static boolean triggerJumpscare = false;
-
-    // --- Настройки X-Ray (Выбор руд) ---
-    public static boolean isXRayEnabled = false;
-    public static boolean xrayDiamond = true;
-    public static boolean xrayIron = false;
-    public static boolean xrayGold = false;
-    public static boolean xrayAncientDebris = false;
-
-    // --- Настройки меню ---
-    public static float menuOpacity = 0.8f;
-    public static float menuRed = 0.1f;
-    public static float menuGreen = 0.1f;
-    public static float menuBlue = 0.1f;
+    // --- НАСТРОЙКИ ---
+    public static float aimBotRange = 5.0f, aimBotSpeed = 0.5f; 
+    public static float menuRed = 0.53f, menuGreen = 0.0f, menuBlue = 1.0f, menuOpacity = 0.6f; // Фиолетовый по умолчанию
+    public static int particleCount = 5, particleRadius = 10;
 
     private static KeyBinding openGuiKey;
+    private static final Random random = new Random();
 
     @Override
     public void onInitializeClient() {
-        EspRenderer.register(); 
+        HudRenderCallback.EVENT.register(new Watermark());
+        HudRenderCallback.EVENT.register(new AirListRenderer());
+        HudRenderCallback.EVENT.register(new TargetHUD()); // Регистрируем HUD
+        EspRenderer.register();
         CosmeticRenderer.register();
 
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.autorun.open_gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.autorun"
+                "key.autorun.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.autorun.general"
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (openGuiKey.wasPressed()) {
-                if (client.currentScreen == null) client.setScreen(new AutoRunScreen());
-            }
             if (client.player == null) return;
-            
-            if (client.currentScreen != null) {
-                releaseMovementKeys(client);
-                return;
-            }
-            if (autoRunEnabled || isSprintEnabled) {
-                client.options.forwardKey.setPressed(true);
-                client.options.sprintKey.setPressed(true);
-            } else {
-                releaseMovementKeys(client);
-            }
-        });
-    }
+            while (openGuiKey.wasPressed()) client.setScreen(new AutoRunScreen());
 
-    private static void releaseMovementKeys(MinecraftClient client) {
-        if (client.options != null) {
-            if (!client.options.forwardKey.isPressed() && !client.options.sprintKey.isPressed()) return;
-            client.options.forwardKey.setPressed(false);
-            client.options.sprintKey.setPressed(false);
-        }
+            // --- ЛОГИКА TARGET HUD ---
+            if (isTargetHudEnabled) {
+                if (client.crosshairTarget instanceof EntityHitResult hitResult) {
+                    Entity entity = hitResult.getEntity();
+                    if (entity instanceof LivingEntity && entity != client.player) {
+                        targetEntity = (LivingEntity) entity; // Запоминаем цель
+                    }
+                }
+            } else {
+                targetEntity = null;
+            }
+
+            // Остальные модули
+            if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) client.player.setSprinting(true);
+            if (isFlyEnabled) {
+                client.player.getAbilities().allowFlying = true;
+                client.player.getAbilities().flying = true;
+            } else if (!client.player.isCreative() && !client.player.isSpectator()) {
+                client.player.getAbilities().allowFlying = false;
+                client.player.getAbilities().flying = false;
+            }
+            if (isParticlesEnabled && client.world != null) {
+                for (int i = 0; i < particleCount; i++) {
+                    double ox = (random.nextDouble() - 0.5) * 2 * particleRadius;
+                    double oy = (random.nextDouble() - 0.5) * 2 * particleRadius;
+                    double oz = (random.nextDouble() - 0.5) * 2 * particleRadius;
+                    client.world.addParticle(net.minecraft.particle.ParticleTypes.END_ROD,
+                        client.player.getX() + ox, client.player.getY() + oy, client.player.getZ() + oz, 0, 0.05, 0);
+                }
+            }
+            if (triggerJumpscare && client.currentScreen == null) {
+                client.setScreen(new JumpscareScreen());
+                triggerJumpscare = false;
+            }
+            if (isAimBotEnabled) AimBot.tick(client);
+        });
     }
 }
