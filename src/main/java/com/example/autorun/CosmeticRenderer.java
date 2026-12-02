@@ -2,113 +2,60 @@ package com.example.autorun;
 
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.*;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
 public class CosmeticRenderer {
     public static void register() {
-        WorldRenderEvents.AFTER_ENTITIES.register((context) -> {
+        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
             if (!AutoRunMod.isChinaHatEnabled) return;
-
-            MinecraftClient client = MinecraftClient.getInstance();
-            if (client.world == null || client.player == null) return;
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (mc.player == null || mc.world == null) return;
 
             MatrixStack matrices = context.matrixStack();
             Vec3d cameraPos = context.camera().getPos();
-            float tickDelta = context.tickDelta();
+            
+            // ИСПРАВЛЕНО: правильный метод для получения tickDelta в 1.21.1
+            float tickDelta = context.tickCounter().getTickDelta(true);
 
-            // Получаем провайдер вершин из контекста — это правильный способ для Fabric
-            VertexConsumerProvider consumers = context.consumers();
-            if (consumers == null) return;
+            VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
+            // ИСПРАВЛЕНО: Identifier.of для 1.21.1
+            VertexConsumer consumer = immediate.getBuffer(RenderLayer.getEntitySolid(Identifier.of("minecraft", "textures/block/gold_block.png")));
 
-            for (PlayerEntity player : client.world.getPlayers()) {
-                // Шляпа видна всем, включая тебя в режиме от 3-го лица
-                if (player == client.player && client.options.getPerspective().isFirstPerson()) {
-                    continue;
-                }
+            matrices.push();
+            matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
 
-                double x = MathHelper.lerp(tickDelta, player.prevX, player.getX()) - cameraPos.x;
-                double y = MathHelper.lerp(tickDelta, player.prevY, player.getY()) - cameraPos.y + player.getHeight() + 0.05;
-                double z = MathHelper.lerp(tickDelta, player.prevZ, player.getZ()) - cameraPos.z;
-
+            for (PlayerEntity player : mc.world.getPlayers()) {
+                if (player == mc.player || player.isInvisible()) continue;
+                
+                Vec3d pos = player.getLerpedPos(tickDelta);
+                
                 matrices.push();
-                matrices.translate(x, y, z);
-                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
-
-                // Рисуем шляпу, передавая ей провайдер вершин
-                drawHat(matrices, consumers);
-
+                matrices.translate(pos.x, pos.y + player.getHeight() + 0.2, pos.z);
+                // Вращение шляпы вместе с головой игрока
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getYaw(tickDelta)));
+                Matrix4f matrix = matrices.peek().getPositionMatrix();
+                
+                // Отрисовка основания шляпы
+                consumer.vertex(matrix, -0.4f, 0, -0.4f).color(255, 255, 0, 255).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                consumer.vertex(matrix, 0.4f, 0, -0.4f).color(255, 255, 0, 255).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                consumer.vertex(matrix, 0.4f, 0, 0.4f).color(255, 255, 0, 255).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                consumer.vertex(matrix, -0.4f, 0, 0.4f).color(255, 255, 0, 255).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                
+                // Отрисовка верхушки (конуса)
+                consumer.vertex(matrix, -0.4f, 0, -0.4f).color(255, 200, 0, 255).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                consumer.vertex(matrix, 0.4f, 0, -0.4f).color(255, 200, 0, 255).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                consumer.vertex(matrix, 0, 0.6f, 0).color(255, 255, 100, 255).texture(0.5f, 0.5f).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                
                 matrices.pop();
             }
+            matrices.pop();
+            immediate.draw();
         });
-    }
-
-    private static void drawHat(MatrixStack matrices, VertexConsumerProvider consumers) {
-        // Цвет шляпы (Фиолетовый, как на скрине)
-        float r = 0.6f, g = 0.2f, b = 1.0f, a = 0.8f;
-        Matrix4f matrix = matrices.peek().getPositionMatrix();
-
-        // Используем RenderLayer, который поддерживает цветные вершины
-        VertexConsumer consumer = consumers.getBuffer(RenderLayer.getDebugFilledBox());
-
-        int segments = 12; // Количество сегментов
-        float height = 0.6f; // Высота конуса
-        float radius = 0.4f;  // Радиус основания
-
-        // 1. Рисуем конус (треугольники)
-        for (int i = 0; i < segments; i++) {
-            float angle1 = (float) (2 * Math.PI * i / segments);
-            float angle2 = (float) (2 * Math.PI * (i + 1) / segments);
-
-            float x1 = (float) (Math.cos(angle1) * radius);
-            float z1 = (float) (Math.sin(angle1) * radius);
-            float x2 = (float) (Math.cos(angle2) * radius);
-            float z2 = (float) (Math.sin(angle2) * radius);
-
-            // Вершина конуса (верхушка)
-            consumer.vertex(matrix, 0, height, 0).color(r, g, b, a);
-            // Точка на основании
-            consumer.vertex(matrix, x1, 0, z1).color(r, g, b, a);
-            // Следующая точка на основании
-            consumer.vertex(matrix, x2, 0, z2).color(r, g, b, a);
-        }
-
-        // 2. Рисуем поля (плоское кольцо)
-        float fieldRadius = 0.55f; // Радиус полей
-        float fieldHeight = -0.02f; // Чуть ниже конуса
-
-        for (int i = 0; i < segments; i++) {
-            float angle1 = (float) (2 * Math.PI * i / segments);
-            float angle2 = (float) (2 * Math.PI * (i + 1) / segments);
-
-            float x1 = (float) (Math.cos(angle1) * fieldRadius);
-            float z1 = (float) (Math.sin(angle1) * fieldRadius);
-            float x2 = (float) (Math.cos(angle2) * fieldRadius);
-            float z2 = (float) (Math.sin(angle2) * fieldRadius);
-
-            float innerX1 = (float) (Math.cos(angle1) * radius);
-            float innerZ1 = (float) (Math.sin(angle1) * radius);
-            float innerX2 = (float) (Math.cos(angle2) * radius);
-            float innerZ2 = (float) (Math.sin(angle2) * radius);
-
-            // Внешняя точка
-            consumer.vertex(matrix, x1, fieldHeight, z1).color(r, g, b, a);
-            // Внутренняя точка
-            consumer.vertex(matrix, innerX1, fieldHeight, innerZ1).color(r, g, b, a);
-            // Следующая внешняя точка
-            consumer.vertex(matrix, x2, fieldHeight, z2).color(r, g, b, a);
-
-            // Второй треугольник для кольца
-            consumer.vertex(matrix, x2, fieldHeight, z2).color(r, g, b, a);
-            consumer.vertex(matrix, innerX1, fieldHeight, innerZ1).color(r, g, b, a);
-            consumer.vertex(matrix, innerX2, fieldHeight, innerZ2).color(r, g, b, a);
-        }
     }
 }
