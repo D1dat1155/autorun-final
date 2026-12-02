@@ -78,6 +78,25 @@ public class AutoRunScreen extends Screen {
             this.addDrawableChild(new RoundedButton(x + 120, y + 120, 150, 20, Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"), b -> {
                 AutoRunMod.isTargetHudEnabled = !AutoRunMod.isTargetHudEnabled; b.setMessage(Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"));
             }));
+            
+            // Кнопка Swing Animation
+            String swingText = switch (AutoRunMod.swingMode) {
+                case 1 -> "§eSwing: Sideways";
+                case 2 -> "§eSwing: Overhead";
+                case 3 -> "§eSwing: Spin";
+                default -> "§aSwing: Default";
+            };
+            this.addDrawableChild(new RoundedButton(x + 120, y + 150, 150, 20, Text.literal(swingText), b -> {
+                AutoRunMod.swingMode++;
+                if (AutoRunMod.swingMode > 3) AutoRunMod.swingMode = 0;
+                String newText = switch (AutoRunMod.swingMode) {
+                    case 1 -> "§eSwing: Sideways";
+                    case 2 -> "§eSwing: Overhead";
+                    case 3 -> "§eSwing: Spin";
+                    default -> "§aSwing: Default";
+                };
+                b.setMessage(Text.literal(newText));
+            }));
         }
         else if (currentTab == Tab.TARGETS) {
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isEspEnabled ? "§aESP: ON" : "§cESP: OFF"), b -> {
@@ -152,17 +171,14 @@ public class AutoRunScreen extends Screen {
         context.drawTextWithShadow(this.textRenderer, Text.literal(title), x + 120, y + 25, 0xFFFFFFFF);
         context.fill(x + 120, y + 40, x + w - 20, y + 41, 0xFF333333);
 
-        // --- ОБНОВЛЕННЫЙ ПРЕВЬЮ HUD В НАСТРОЙКАХ ---
         if (currentTab == Tab.SETTINGS) {
             context.drawTextWithShadow(this.textRenderer, Text.literal("Перетащи карточку HUD:"), x + 120, y + 150, 0xFFAAAAAA);
-            
             int hx = AutoRunMod.hudX;
             int hy = AutoRunMod.hudY;
-            // Рисуем макет нового HUD
             drawRoundedRect(context, hx, hy, 140, 45, 0x90000000);
             context.drawTextWithShadow(this.textRenderer, Text.literal("Target HUD"), hx + 42, hy + 6, 0xFFFFFFFF);
-            context.fill(hx + 42, hy + 32, hx + 132, hy + 38, 0xFF550000); // Красный фон
-            context.fill(hx + 42, hy + 32, hx + 87, hy + 38, 0xFF55FF55); // Зеленое ХП
+            context.fill(hx + 42, hy + 32, hx + 132, hy + 38, 0xFF550000);
+            context.fill(hx + 42, hy + 32, hx + 87, hy + 38, 0xFF55FF55);
         }
 
         if (showColorPicker) {
@@ -181,7 +197,6 @@ public class AutoRunScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        // Зона перетаскивания нового HUD (140x45)
         if (currentTab == Tab.SETTINGS && button == 0) {
             if (mouseX >= AutoRunMod.hudX && mouseX <= AutoRunMod.hudX + 140 && mouseY >= AutoRunMod.hudY && mouseY <= AutoRunMod.hudY + 45) {
                 isDraggingHud = true;
@@ -205,8 +220,8 @@ public class AutoRunScreen extends Screen {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         if (isDraggingHud) {
-            AutoRunMod.hudX = (int) mouseX - 70; // Центрируем (половина ширины 140)
-            AutoRunMod.hudY = (int) mouseY - 22; // Центрируем (половина высоты 45)
+            AutoRunMod.hudX = (int) mouseX - 70; 
+            AutoRunMod.hudY = (int) mouseY - 22; 
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
@@ -219,4 +234,4 @@ public class AutoRunScreen extends Screen {
     }
 
     @Override public boolean shouldPause() { return false; }
-                                       }
+                    }
