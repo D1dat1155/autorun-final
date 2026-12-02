@@ -20,41 +20,37 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class HeldItemRendererMixin {
 
     @Shadow
-    protected abstract void applyEquipOffset(MatrixStack matrices, Arm arm, float equipProgress);
+    protected abstract void applySwingOffset(MatrixStack matrices, Arm arm, float swingProgress);
 
-    @Inject(method = "renderFirstPersonItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/item/HeldItemRenderer;applyEquipOffset(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/util/Arm;F)V", shift = At.Shift.AFTER))
+    // Инжектимся ПОСЛЕ вызова applyEquipOffset с ordinal = 2 (как в ViaFabricPlus)
+    @Inject(method = "renderFirstPersonItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/item/HeldItemRenderer;applyEquipOffset(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/util/Arm;F)V", ordinal = 2, shift = At.Shift.AFTER))
     private void onRenderItem(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
+        // Работаем только для главной руки и если режим не "Default"
         if (hand == Hand.MAIN_HAND && AutoRunMod.swingMode != 0) {
-            // Получаем прогресс взмаха напрямую из игрока
-            float progress = player.getHandSwingProgress(tickDelta);
             
-            // Если взмах не активен, не трогаем матрицу
-            if (progress <= 0.0F) return;
+            // Если взмах не активен, ничего не делаем
+            if (swingProgress <= 0.0F) return;
 
-            // Применяем ванильное смещение (чтобы предмет не висел в воздухе)
-            Arm arm = player.getMainArm();
-            this.applyEquipOffset(matrices, arm, equipProgress);
-
-            // Применяем нашу кастомную анимацию в зависимости от режима
+            // Применяем нашу кастомную анимацию
             switch (AutoRunMod.swingMode) {
                 case 1 -> { // Режим "Сбоку" (Sideways)
-                    // Более выраженное смещение вбок и поворот
-                    float f = MathHelper.sin(progress * progress * (float)Math.PI);
-                    matrices.translate(0.15F, -0.05F, f * 0.3F);
-                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(65.0F * progress));
-                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(25.0F * progress));
+                    // Смещение вбок и поворот, чтобы меч уходил в сторону
+                    float f = MathHelper.sin(swingProgress * swingProgress * (float)Math.PI);
+                    matrices.translate(0.2F, -0.1F, f * 0.4F);
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(70.0F * swingProgress));
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(30.0F * swingProgress));
                 }
                 case 2 -> { // Режим "Сверху" (Overhead)
-                    // Поднятие вверх и поворот по X
-                    float f = MathHelper.sin(progress * progress * (float)Math.PI);
-                    matrices.translate(0.0F, f * 0.2F, 0.0F);
-                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-70.0F * progress));
+                    // Поднятие вверх и рубящий удар
+                    float f = MathHelper.sin(swingProgress * swingProgress * (float)Math.PI);
+                    matrices.translate(0.0F, f * 0.3F, 0.0F);
+                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-80.0F * swingProgress));
                 }
                 case 3 -> { // Режим "Вращение" (Spin)
                     // Полный оборот вокруг оси X
-                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(360.0F * progress));
+                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(360.0F * swingProgress));
                 }
-                default -> { /* Ничего не делаем, если режим 0 (Default) */ }
+                default -> { /* Ничего не делаем */ }
             }
         }
     }
