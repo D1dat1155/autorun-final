@@ -18,8 +18,12 @@ public class AutoRunMod implements ClientModInitializer {
     public static boolean isWatermarkEnabled = true, isSprintEnabled = false, isFlyEnabled = false;
     public static boolean isEspEnabled = false, espBox = true, espSkeleton = true;
     public static boolean isChinaHatEnabled = false, isParticlesEnabled = false, triggerJumpscare = false;
-    public static boolean isAirListEnabled = false, isAimBotEnabled = false;
+    public static boolean isAirListEnabled = false, isAimBotEnabled = false, isXRayEnabled = false;
     
+    // --- SCAFFOLD ---
+    public static boolean isScaffoldEnabled = false;
+    public static int scaffoldCameraMode = 0; // 0 - обычный, 1 - от 3 лица, 2 - орбита
+
     // --- TARGET HUD ---
     public static boolean isTargetHudEnabled = false;
     public static LivingEntity targetEntity = null;
@@ -38,16 +42,12 @@ public class AutoRunMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // Регистрируем HUD-элементы
         HudRenderCallback.EVENT.register(new Watermark());
         HudRenderCallback.EVENT.register(new AirListRenderer());
         HudRenderCallback.EVENT.register(new TargetHUD()); 
-        
-        // Регистрируем 3D-отрисовку
         EspRenderer.register();
         CosmeticRenderer.register();
 
-        // Кнопка открытия меню (R)
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.autorun.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.autorun.general"
         ));
@@ -55,10 +55,9 @@ public class AutoRunMod implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) return;
             
-            // Открытие меню
             while (openGuiKey.wasPressed()) client.setScreen(new AutoRunScreen());
 
-            // --- ЛОГИКА TARGET HUD ---
+            // Логика поиска цели для HUD
             if (isTargetHudEnabled) {
                 if (client.crosshairTarget instanceof EntityHitResult hitResult) {
                     Entity entity = hitResult.getEntity();
@@ -70,9 +69,8 @@ public class AutoRunMod implements ClientModInitializer {
                 targetEntity = null;
             }
 
-            // --- ОСТАЛЬНЫЕ МОДУЛИ ---
+            // Модули
             if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) client.player.setSprinting(true);
-            
             if (isFlyEnabled) {
                 client.player.getAbilities().allowFlying = true;
                 client.player.getAbilities().flying = true;
@@ -80,7 +78,6 @@ public class AutoRunMod implements ClientModInitializer {
                 client.player.getAbilities().allowFlying = false;
                 client.player.getAbilities().flying = false;
             }
-            
             if (isParticlesEnabled && client.world != null) {
                 for (int i = 0; i < particleCount; i++) {
                     double ox = (random.nextDouble() - 0.5) * 2 * particleRadius;
@@ -90,13 +87,16 @@ public class AutoRunMod implements ClientModInitializer {
                         client.player.getX() + ox, client.player.getY() + oy, client.player.getZ() + oz, 0, 0.05, 0);
                 }
             }
-            
             if (triggerJumpscare && client.currentScreen == null) {
                 client.setScreen(new JumpscareScreen());
                 triggerJumpscare = false;
             }
-            
             if (isAimBotEnabled) AimBot.tick(client);
+            
+            // ВЫЗОВ SCAFFOLD
+            if (isScaffoldEnabled) {
+                ScaffoldModule.tick(client);
+            }
         });
     }
 }
