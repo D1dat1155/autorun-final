@@ -17,21 +17,19 @@ public abstract class CameraMixin {
 
     @Inject(method = "update", at = @At("TAIL"))
     private void onUpdate(BlockView area, Entity focusedEntity, boolean thirdPerson, boolean inverseView, float tickDelta, CallbackInfo ci) {
-        
-        // Freelook (Камера от 3-го лица)
+        // Защита от черного экрана: если игрока нет, ничего не трогаем
+        if (focusedEntity == null) return;
+
         if (AutoRunMod.isFreelookEnabled) {
-            this.setPos(focusedEntity.getX(), focusedEntity.getY() + 1.5, focusedEntity.getZ() - 5.0);
+            // Отдаляем камеру назад, но не слишком далеко, чтобы не провалиться в блоки
+            this.setPos(focusedEntity.getX(), focusedEntity.getY() + 1.5, focusedEntity.getZ() - 3.0);
             return;
         }
 
-        // Scaffold Camera
         if (!AutoRunMod.isScaffoldEnabled) return;
+        
         if (AutoRunMod.scaffoldCameraMode == 1) { 
             this.setPos(focusedEntity.getX(), focusedEntity.getY() + 1.2, focusedEntity.getZ() - 4.5);
-        } else if (AutoRunMod.scaffoldCameraMode == 2) { 
-            double angle = Math.toRadians(System.currentTimeMillis() / 15.0);
-            this.setPos(focusedEntity.getX() + Math.cos(angle) * 4.5, focusedEntity.getY() + 2.0, focusedEntity.getZ() + Math.sin(angle) * 4.5);
-            this.setRotation((float) Math.toDegrees(angle) + 180, 20);
         }
     }
 }
