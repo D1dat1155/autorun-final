@@ -14,28 +14,26 @@ import java.util.Random;
 
 public class AutoRunMod implements ClientModInitializer {
     
-    // Модули
+    // --- МОДУЛИ ---
     public static boolean isWatermarkEnabled = true, isSprintEnabled = false, isFlyEnabled = false;
     public static boolean isEspEnabled = false, espBox = true, espSkeleton = true;
-    public static boolean isChinaHatEnabled = false, isParticlesEnabled = false;
-    public static boolean isAirListEnabled = false, isAimBotEnabled = false, isXRayEnabled = false;
-    public static boolean isScaffoldEnabled = false;
-    public static int scaffoldCameraMode = 0; 
+    public static boolean isChinaHatEnabled = false, isParticlesEnabled = false, isTrailsEnabled = false;
+    public static boolean isJumpParticlesEnabled = false, isAirListEnabled = false;
+    public static boolean isAimBotEnabled = false, isXRayEnabled = false, isFreelookEnabled = false;
     
-    // Новые модули
-    public static boolean isJumpParticlesEnabled = false;
-    public static boolean isTrailsEnabled = false;
-    public static boolean isFreelookEnabled = false;
+    // --- SCAFFOLD ---
+    public static boolean isScaffoldEnabled = false;
+    public static int scaffoldCameraMode = 0; // 0 - обычный, 1 - от 3 лица, 2 - орбита
 
-    // Target HUD
+    // --- TARGET HUD ---
     public static boolean isTargetHudEnabled = false;
     public static LivingEntity targetEntity = null;
     public static int hudX = 100, hudY = 100;
 
-    // Swing
+    // --- SWING ANIMATIONS ---
     public static int swingMode = 0;
 
-    // Настройки
+    // --- НАСТРОЙКИ ---
     public static float aimBotRange = 5.0f, aimBotSpeed = 0.5f; 
     public static float menuRed = 0.53f, menuGreen = 0.0f, menuBlue = 1.0f, menuOpacity = 0.6f; 
     public static int particleCount = 5, particleRadius = 10;
@@ -45,29 +43,41 @@ public class AutoRunMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        // Регистрируем HUD-элементы
         HudRenderCallback.EVENT.register(new Watermark());
         HudRenderCallback.EVENT.register(new AirListRenderer());
         HudRenderCallback.EVENT.register(new TargetHUD()); 
+        
+        // Регистрируем 3D-отрисовку
         EspRenderer.register();
         CosmeticRenderer.register();
 
+        // Кнопка открытия меню (R)
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.autorun.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.autorun.general"
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) return;
+            
+            // Открытие меню
             while (openGuiKey.wasPressed()) client.setScreen(new AutoRunScreen());
 
+            // --- ЛОГИКА TARGET HUD ---
             if (isTargetHudEnabled) {
                 if (client.crosshairTarget instanceof EntityHitResult hitResult) {
                     Entity entity = hitResult.getEntity();
-                    if (entity instanceof LivingEntity && entity != client.player) targetEntity = (LivingEntity) entity; 
+                    if (entity instanceof LivingEntity && entity != client.player) {
+                        targetEntity = (LivingEntity) entity; 
+                    }
                 }
-            } else targetEntity = null;
+            } else {
+                targetEntity = null;
+            }
 
-            // Спринт и Полет
+            // --- ОСТАЛЬНЫЕ МОДУЛИ ---
             if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) client.player.setSprinting(true);
+            
             if (isFlyEnabled) {
                 client.player.getAbilities().allowFlying = true;
                 client.player.getAbilities().flying = true;
@@ -75,8 +85,7 @@ public class AutoRunMod implements ClientModInitializer {
                 client.player.getAbilities().allowFlying = false;
                 client.player.getAbilities().flying = false;
             }
-
-            // Частицы вокруг игрока
+            
             if (isParticlesEnabled && client.world != null) {
                 for (int i = 0; i < particleCount; i++) {
                     double ox = (random.nextDouble() - 0.5) * 2 * particleRadius;
