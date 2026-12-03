@@ -55,6 +55,7 @@ public class AutoRunScreen extends Screen {
 
         this.addDrawableChild(new RoundedButton(x + 420, y + 10, 20, 20, Text.literal("§cX"), b -> this.close()));
 
+        // --- ВКЛАДКА COMBAT ---
         if (currentTab == Tab.COMBAT) {
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isSprintEnabled ? "§aAuto Sprint: ON" : "§cAuto Sprint: OFF"), b -> {
                 AutoRunMod.isSprintEnabled = !AutoRunMod.isSprintEnabled; b.setMessage(Text.literal(AutoRunMod.isSprintEnabled ? "§aAuto Sprint: ON" : "§cAuto Sprint: OFF"));
@@ -63,11 +64,32 @@ public class AutoRunScreen extends Screen {
                 AutoRunMod.isAimBotEnabled = !AutoRunMod.isAimBotEnabled; b.setMessage(Text.literal(AutoRunMod.isAimBotEnabled ? "§aAimBot: ON" : "§cAimBot: OFF"));
             }));
         } 
+        // --- ВКЛАДКА MOVEMENT ---
         else if (currentTab == Tab.MOVEMENT) {
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isFlyEnabled ? "§aFly: ON" : "§cFly: OFF"), b -> {
                 AutoRunMod.isFlyEnabled = !AutoRunMod.isFlyEnabled; b.setMessage(Text.literal(AutoRunMod.isFlyEnabled ? "§aFly: ON" : "§cFly: OFF"));
             }));
+            this.addDrawableChild(new RoundedButton(x + 120, y + 90, 150, 20, Text.literal(AutoRunMod.isScaffoldEnabled ? "§aScaffold: ON" : "§cScaffold: OFF"), b -> {
+                AutoRunMod.isScaffoldEnabled = !AutoRunMod.isScaffoldEnabled; b.setMessage(Text.literal(AutoRunMod.isScaffoldEnabled ? "§aScaffold: ON" : "§cScaffold: OFF"));
+            }));
+            
+            String camText = switch (AutoRunMod.scaffoldCameraMode) {
+                case 1 -> "§eCam: Third Person";
+                case 2 -> "§eCam: Orbit";
+                default -> "§aCam: Normal";
+            };
+            this.addDrawableChild(new RoundedButton(x + 120, y + 120, 150, 20, Text.literal(camText), b -> {
+                AutoRunMod.scaffoldCameraMode++;
+                if (AutoRunMod.scaffoldCameraMode > 2) AutoRunMod.scaffoldCameraMode = 0;
+                String newCam = switch (AutoRunMod.scaffoldCameraMode) {
+                    case 1 -> "§eCam: Third Person";
+                    case 2 -> "§eCam: Orbit";
+                    default -> "§aCam: Normal";
+                };
+                b.setMessage(Text.literal(newCam));
+            }));
         }
+        // --- ВКЛАДКА VISUALS ---
         else if (currentTab == Tab.VISUALS) {
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isChinaHatEnabled ? "§aChina Hat: ON" : "§cChina Hat: OFF"), b -> {
                 AutoRunMod.isChinaHatEnabled = !AutoRunMod.isChinaHatEnabled; b.setMessage(Text.literal(AutoRunMod.isChinaHatEnabled ? "§aChina Hat: ON" : "§cChina Hat: OFF"));
@@ -79,7 +101,6 @@ public class AutoRunScreen extends Screen {
                 AutoRunMod.isTargetHudEnabled = !AutoRunMod.isTargetHudEnabled; b.setMessage(Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"));
             }));
             
-            // Кнопка Swing Animation
             String swingText = switch (AutoRunMod.swingMode) {
                 case 1 -> "§eSwing: Sideways";
                 case 2 -> "§eSwing: Overhead";
@@ -98,6 +119,7 @@ public class AutoRunScreen extends Screen {
                 b.setMessage(Text.literal(newText));
             }));
         }
+        // --- ВКЛАДКА TARGETS ---
         else if (currentTab == Tab.TARGETS) {
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isEspEnabled ? "§aESP: ON" : "§cESP: OFF"), b -> {
                 AutoRunMod.isEspEnabled = !AutoRunMod.isEspEnabled; b.setMessage(Text.literal(AutoRunMod.isEspEnabled ? "§aESP: ON" : "§cESP: OFF"));
@@ -109,6 +131,7 @@ public class AutoRunScreen extends Screen {
                 AutoRunMod.espSkeleton = !AutoRunMod.espSkeleton; b.setMessage(Text.literal(AutoRunMod.espSkeleton ? "§aSkeleton: ON" : "§cSkeleton: OFF"));
             }));
         }
+        // --- ВКЛАДКА MISC ---
         else if (currentTab == Tab.MISC) {
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isWatermarkEnabled ? "§aWatermark: ON" : "§cWatermark: OFF"), b -> {
                 AutoRunMod.isWatermarkEnabled = !AutoRunMod.isWatermarkEnabled; b.setMessage(Text.literal(AutoRunMod.isWatermarkEnabled ? "§aWatermark: ON" : "§cWatermark: OFF"));
@@ -116,10 +139,14 @@ public class AutoRunScreen extends Screen {
             this.addDrawableChild(new RoundedButton(x + 120, y + 90, 150, 20, Text.literal(AutoRunMod.isAirListEnabled ? "§aAirList: ON" : "§cAirList: OFF"), b -> {
                 AutoRunMod.isAirListEnabled = !AutoRunMod.isAirListEnabled; b.setMessage(Text.literal(AutoRunMod.isAirListEnabled ? "§aAirList: ON" : "§cAirList: OFF"));
             }));
-            this.addDrawableChild(new RoundedButton(x + 120, y + 120, 150, 20, Text.literal("§cTRIGGER JUMPSCARE"), b -> {
+            this.addDrawableChild(new RoundedButton(x + 120, y + 120, 150, 20, Text.literal(AutoRunMod.isXRayEnabled ? "§aX-Ray: ON" : "§cX-Ray: OFF"), b -> {
+                AutoRunMod.isXRayEnabled = !AutoRunMod.isXRayEnabled; b.setMessage(Text.literal(AutoRunMod.isXRayEnabled ? "§aX-Ray: ON" : "§cX-Ray: OFF"));
+            }));
+            this.addDrawableChild(new RoundedButton(x + 120, y + 150, 150, 20, Text.literal("§cTRIGGER JUMPSCARE"), b -> {
                 AutoRunMod.triggerJumpscare = true;
             }));
         }
+        // --- ВКЛАДКА SETTINGS ---
         else if (currentTab == Tab.SETTINGS) {
             this.addDrawableChild(new SliderWidget(x + 120, y + 70, 200, 20, Text.literal("Прозрачность: " + (int)(AutoRunMod.menuOpacity * 100) + "%"), AutoRunMod.menuOpacity) {
                 @Override protected void updateMessage() { AutoRunMod.menuOpacity = (float)this.value; this.setMessage(Text.literal("Прозрачность: " + (int)(AutoRunMod.menuOpacity * 100) + "%")); }
@@ -203,7 +230,6 @@ public class AutoRunScreen extends Screen {
                 return true;
             }
         }
-
         if (showColorPicker && button == 0) {
             int x = (this.width - 450) / 2, y = (this.height - 280) / 2;
             int px = x + 120, py = y + 140;
@@ -234,4 +260,4 @@ public class AutoRunScreen extends Screen {
     }
 
     @Override public boolean shouldPause() { return false; }
-                    }
+    }
