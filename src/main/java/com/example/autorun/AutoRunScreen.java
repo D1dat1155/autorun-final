@@ -87,17 +87,47 @@ public class AutoRunScreen extends Screen {
             this.addDrawableChild(new RoundedButton(x + 120, y + 150, 150, 20, Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"), b -> {
                 AutoRunMod.isTargetHudEnabled = !AutoRunMod.isTargetHudEnabled; b.setMessage(Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"));
             }));
+            
+            String swingText = switch (AutoRunMod.swingMode) {
+                case 1 -> "§eSwing: Sideways";
+                case 2 -> "§eSwing: Overhead";
+                case 3 -> "§eSwing: Spin";
+                default -> "§aSwing: Default";
+            };
+            this.addDrawableChild(new RoundedButton(x + 120, y + 180, 150, 20, Text.literal(swingText), b -> {
+                AutoRunMod.swingMode++;
+                if (AutoRunMod.swingMode > 3) AutoRunMod.swingMode = 0;
+                String newText = switch (AutoRunMod.swingMode) {
+                    case 1 -> "§eSwing: Sideways";
+                    case 2 -> "§eSwing: Overhead";
+                    case 3 -> "§eSwing: Spin";
+                    default -> "§aSwing: Default";
+                };
+                b.setMessage(Text.literal(newText));
+            }));
         }
         else if (currentTab == Tab.TARGETS) {
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isEspEnabled ? "§aESP: ON" : "§cESP: OFF"), b -> {
                 AutoRunMod.isEspEnabled = !AutoRunMod.isEspEnabled; b.setMessage(Text.literal(AutoRunMod.isEspEnabled ? "§aESP: ON" : "§cESP: OFF"));
+            }));
+            this.addDrawableChild(new RoundedButton(x + 120, y + 90, 150, 20, Text.literal(AutoRunMod.espBox ? "§a3D Box: ON" : "§c3D Box: OFF"), b -> {
+                AutoRunMod.espBox = !AutoRunMod.espBox; b.setMessage(Text.literal(AutoRunMod.espBox ? "§a3D Box: ON" : "§c3D Box: OFF"));
+            }));
+            this.addDrawableChild(new RoundedButton(x + 120, y + 120, 150, 20, Text.literal(AutoRunMod.espSkeleton ? "§aSkeleton: ON" : "§cSkeleton: OFF"), b -> {
+                AutoRunMod.espSkeleton = !AutoRunMod.espSkeleton; b.setMessage(Text.literal(AutoRunMod.espSkeleton ? "§aSkeleton: ON" : "§cSkeleton: OFF"));
             }));
         }
         else if (currentTab == Tab.MISC) {
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isWatermarkEnabled ? "§aWatermark: ON" : "§cWatermark: OFF"), b -> {
                 AutoRunMod.isWatermarkEnabled = !AutoRunMod.isWatermarkEnabled; b.setMessage(Text.literal(AutoRunMod.isWatermarkEnabled ? "§aWatermark: ON" : "§cWatermark: OFF"));
             }));
-            this.addDrawableChild(new RoundedButton(x + 120, y + 90, 150, 20, Text.literal(AutoRunMod.isJumpParticlesEnabled ? "§aJump Particles: ON" : "§cJump Particles: OFF"), b -> {
+            this.addDrawableChild(new RoundedButton(x + 120, y + 90, 150, 20, Text.literal(AutoRunMod.isAirListEnabled ? "§aAirList: ON" : "§cAirList: OFF"), b -> {
+                AutoRunMod.isAirListEnabled = !AutoRunMod.isAirListEnabled; b.setMessage(Text.literal(AutoRunMod.isAirListEnabled ? "§aAirList: ON" : "§cAirList: OFF"));
+            }));
+            this.addDrawableChild(new RoundedButton(x + 120, y + 120, 150, 20, Text.literal(AutoRunMod.isXRayEnabled ? "§aX-Ray: ON" : "§cX-Ray: OFF"), b -> {
+                AutoRunMod.isXRayEnabled = !AutoRunMod.isXRayEnabled; b.setMessage(Text.literal(AutoRunMod.isXRayEnabled ? "§aX-Ray: ON" : "§cX-Ray: OFF"));
+            }));
+            this.addDrawableChild(new RoundedButton(x + 120, y + 150, 150, 20, Text.literal(AutoRunMod.isJumpParticlesEnabled ? "§aJump Particles: ON" : "§cJump Particles: OFF"), b -> {
                 AutoRunMod.isJumpParticlesEnabled = !AutoRunMod.isJumpParticlesEnabled; b.setMessage(Text.literal(AutoRunMod.isJumpParticlesEnabled ? "§aJump Particles: ON" : "§cJump Particles: OFF"));
             }));
         }
@@ -106,6 +136,7 @@ public class AutoRunScreen extends Screen {
                 @Override protected void updateMessage() { AutoRunMod.menuOpacity = (float)this.value; this.setMessage(Text.literal("Прозрачность: " + (int)(AutoRunMod.menuOpacity * 100) + "%")); }
                 @Override protected void applyValue() {}
             });
+            this.addDrawableChild(new RoundedButton(x + 120, y + 110, 200, 20, Text.literal("Цвет меню..."), b -> { this.showColorPicker = !this.showColorPicker; }));
         }
     }
 
@@ -161,6 +192,17 @@ public class AutoRunScreen extends Screen {
             context.fill(hx + 42, hy + 32, hx + 87, hy + 38, 0xFF55FF55);
         }
 
+        if (showColorPicker) {
+            int px = x + 120, py = y + 140;
+            drawRoundedRect(context, px, py, 200, 90, 0xFF151515);
+            context.drawTextWithShadow(this.textRenderer, Text.literal("Выберите цвет:"), px + 10, py + 10, 0xFFFFFFFF);
+            context.fill(px + 10, py + 30, px + 30, py + 50, 0xFFFF0000); 
+            context.fill(px + 40, py + 30, px + 60, py + 50, 0xFF00FF00); 
+            context.fill(px + 70, py + 30, px + 90, py + 50, 0xFF0000FF); 
+            context.fill(px + 100, py + 30, px + 120, py + 50, 0xFF8800FF); 
+            context.fill(px + 130, py + 30, px + 150, py + 50, 0xFFFFFFFF); 
+            context.fill(px + 160, py + 30, px + 180, py + 50, 0xFF1A1A1A); 
+        }
         super.render(context, mouseX, mouseY, delta);
     }
 
@@ -171,6 +213,16 @@ public class AutoRunScreen extends Screen {
                 isDraggingHud = true;
                 return true;
             }
+        }
+        if (showColorPicker && button == 0) {
+            int x = (this.width - 450) / 2, y = (this.height - 280) / 2;
+            int px = x + 120, py = y + 140;
+            if (mouseX >= px + 10 && mouseX <= px + 30 && mouseY >= py + 30 && mouseY <= py + 50) { AutoRunMod.menuRed = 1.0f; AutoRunMod.menuGreen = 0.0f; AutoRunMod.menuBlue = 0.0f; showColorPicker = false; return true; }
+            if (mouseX >= px + 40 && mouseX <= px + 60 && mouseY >= py + 30 && mouseY <= py + 50) { AutoRunMod.menuRed = 0.0f; AutoRunMod.menuGreen = 1.0f; AutoRunMod.menuBlue = 0.0f; showColorPicker = false; return true; }
+            if (mouseX >= px + 70 && mouseX <= px + 90 && mouseY >= py + 30 && mouseY <= py + 50) { AutoRunMod.menuRed = 0.0f; AutoRunMod.menuGreen = 0.0f; AutoRunMod.menuBlue = 1.0f; showColorPicker = false; return true; }
+            if (mouseX >= px + 100 && mouseX <= px + 120 && mouseY >= py + 30 && mouseY <= py + 50) { AutoRunMod.menuRed = 0.53f; AutoRunMod.menuGreen = 0.0f; AutoRunMod.menuBlue = 1.0f; showColorPicker = false; return true; }
+            if (mouseX >= px + 130 && mouseX <= px + 150 && mouseY >= py + 30 && mouseY <= py + 50) { AutoRunMod.menuRed = 1.0f; AutoRunMod.menuGreen = 1.0f; AutoRunMod.menuBlue = 1.0f; showColorPicker = false; return true; }
+            if (mouseX >= px + 160 && mouseX <= px + 180 && mouseY >= py + 30 && mouseY <= py + 50) { AutoRunMod.menuRed = 0.1f; AutoRunMod.menuGreen = 0.1f; AutoRunMod.menuBlue = 0.1f; showColorPicker = false; return true; }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
@@ -192,4 +244,4 @@ public class AutoRunScreen extends Screen {
     }
 
     @Override public boolean shouldPause() { return false; }
-    }
+                                         }
