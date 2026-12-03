@@ -20,9 +20,9 @@ public class CosmeticRenderer {
             MatrixStack matrices = context.matrixStack();
             Vec3d cameraPos = context.camera().getPos();
             float tickDelta = context.tickCounter().getTickDelta(true);
+
+            // Используем стандартный прозрачный слой
             VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
-            
-            // Используем полупрозрачный слой
             VertexConsumer consumer = immediate.getBuffer(RenderLayer.getEntityTranslucent(Identifier.of("minecraft", "textures/block/purple_concrete.png")));
 
             matrices.push();
@@ -37,20 +37,29 @@ public class CosmeticRenderer {
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getYaw(tickDelta)));
                 Matrix4f matrix = matrices.peek().getPositionMatrix();
                 
-                // Фиолетовый цвет: R=160, G=32, B=240, Alpha=150 (полупрозрачный)
-                int r = 160, g = 32, b = 240, a = 150;
-
-                // Основание (больше размер)
-                consumer.vertex(matrix, -0.6f, 0, -0.6f).color(r, g, b, a).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
-                consumer.vertex(matrix, 0.6f, 0, -0.6f).color(r, g, b, a).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
-                consumer.vertex(matrix, 0.6f, 0, 0.6f).color(r, g, b, a).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
-                consumer.vertex(matrix, -0.6f, 0, 0.6f).color(r, g, b, a).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                // Фиолетовый цвет (R, G, B, Alpha)
+                int r = 160, g = 32, b = 240, a = 180; 
                 
-                // Верхушка (выше)
-                consumer.vertex(matrix, -0.6f, 0, -0.6f).color(r, g, b, a).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
-                consumer.vertex(matrix, 0.6f, 0, -0.6f).color(r, g, b, a).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
-                consumer.vertex(matrix, 0, 1.0f, 0).color(r, g, b, a).texture(0.5f, 0.5f).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                // Рисуем цилиндр (16 сегментов)
+                float radius = 0.5f;
+                float height = 0.8f;
+                int segments = 16;
                 
+                for (int i = 0; i < segments; i++) {
+                    float angle1 = (float)(i * 2 * Math.PI / segments);
+                    float angle2 = (float)((i + 1) * 2 * Math.PI / segments);
+                    
+                    float x1 = (float)Math.cos(angle1) * radius;
+                    float z1 = (float)Math.sin(angle1) * radius;
+                    float x2 = (float)Math.cos(angle2) * radius;
+                    float z2 = (float)Math.sin(angle2) * radius;
+                    
+                    // Боковая грань
+                    consumer.vertex(matrix, x1, 0, z1).color(r, g, b, a).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                    consumer.vertex(matrix, x2, 0, z2).color(r, g, b, a).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                    consumer.vertex(matrix, x2, height, z2).color(r, g, b, a).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                    consumer.vertex(matrix, x1, height, z1).color(r, g, b, a).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                }
                 matrices.pop();
             }
             matrices.pop();
