@@ -23,12 +23,11 @@ public class AutoRunMod implements ClientModInitializer {
     public static boolean isScaffoldEnabled = false, isAutoTotemEnabled = false;
     public static boolean isJumpParticlesEnabled = false; 
 
-    // Настройки шляпы
+    // Настройки (вынесены в Settings)
     public static float hatScale = 1.0f;
     public static float hatX = 0.0f, hatY = 0.0f, hatZ = 0.0f;
-    
-    // Настройка автототема
-    public static float totemHp = 3.0f; // ХП, при котором берется тотем
+    public static float totemHp = 3.0f; 
+    public static float jumpCircleSize = 1.5f; // <-- Размер джамп-кругов
 
     public static int scaffoldCameraMode = 0; 
     public static boolean isTargetHudEnabled = false;
@@ -90,12 +89,12 @@ public class AutoRunMod implements ClientModInitializer {
                         client.player.getX(), client.player.getY() + 0.2, client.player.getZ(), 0, 0, 0);
             }
 
-            // JUMP CIRCLES (Круг из частиц)
+            // JUMP CIRCLES (с настройкой размера)
             if (isJumpCirclesEnabled && !client.player.isOnGround() && client.player.getVelocity().y > 0) {
                 for (int i = 0; i < 15; i++) {
                     double angle = Math.toRadians(i * 24);
-                    double x = Math.cos(angle) * 1.5;
-                    double z = Math.sin(angle) * 1.5;
+                    double x = Math.cos(angle) * jumpCircleSize;
+                    double z = Math.sin(angle) * jumpCircleSize;
                     client.world.addParticle(net.minecraft.particle.ParticleTypes.END_ROD,
                             client.player.getX() + x, client.player.getY(), client.player.getZ() + z, 0, 0, 0);
                 }
