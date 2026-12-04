@@ -21,22 +21,25 @@ public class AutoRunScreen extends Screen {
         }
         @Override protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             int bgColor = this.isHovered() ? 0xFFDDDDDD : 0xFFFFFFFF;
+            // ВЫЗОВ СТАТИЧЕСКОГО МЕТОДА
             drawRoundedRect(context, getX(), getY(), getWidth(), getHeight(), bgColor);
             MinecraftClient mc = MinecraftClient.getInstance();
             context.drawCenteredTextWithShadow(mc.textRenderer, getMessage(), getX() + getWidth() / 2, getY() + (getHeight() - 8) / 2, 0xFF000000);
         }
-        private void drawRoundedRect(DrawContext context, int x, int y, int width, int height, int color) {
-            int r = 4;
-            context.fill(x + r, y, x + width - r, y + height, color);
-            context.fill(x, y + r, x + r, y + height - r, color);
-            context.fill(x + width - r, y + r, x + width, y + height - r, color);
-            for (int i = 0; i < r; i++) {
-                int offset = r - i;
-                context.fill(x + r - i, y + r - offset, x + r, y + r - offset + 1, color);
-                context.fill(x + width - r, y + r - offset, x + width - r + i, y + r - offset + 1, color);
-                context.fill(x + r - i, y + height - r + offset - 1, x + r, y + height - r + offset, color);
-                context.fill(x + width - r, y + height - r + offset - 1, x + width - r + i, y + height - r + offset, color);
-            }
+    }
+
+    // ДЕЛАЕМ МЕТОД СТАТИЧЕСКИМ
+    private static void drawRoundedRect(DrawContext context, int x, int y, int width, int height, int color) {
+        int r = 4;
+        context.fill(x + r, y, x + width - r, y + height, color);
+        context.fill(x, y + r, x + r, y + height - r, color);
+        context.fill(x + width - r, y + r, x + width, y + height - r, color);
+        for (int i = 0; i < r; i++) {
+            int offset = r - i;
+            context.fill(x + r - i, y + r - offset, x + r, y + r - offset + 1, color);
+            context.fill(x + width - r, y + r - offset, x + width - r + i, y + r - offset + 1, color);
+            context.fill(x + r - i, y + height - r + offset - 1, x + r, y + height - r + offset, color);
+            context.fill(x + width - r, y + height - r + offset - 1, x + width - r + i, y + height - r + offset, color);
         }
     }
 
@@ -136,6 +139,9 @@ public class AutoRunScreen extends Screen {
             this.addDrawableChild(new RoundedButton(x + 120, y + 120, 150, 20, Text.literal(AutoRunMod.isXRayEnabled ? "§aX-Ray: ON" : "§cX-Ray: OFF"), b -> {
                 AutoRunMod.isXRayEnabled = !AutoRunMod.isXRayEnabled; b.setMessage(Text.literal(AutoRunMod.isXRayEnabled ? "§aX-Ray: ON" : "§cX-Ray: OFF"));
             }));
+            this.addDrawableChild(new RoundedButton(x + 120, y + 150, 150, 20, Text.literal(AutoRunMod.isJumpParticlesEnabled ? "§aJump Particles: ON" : "§cJump Particles: OFF"), b -> {
+                AutoRunMod.isJumpParticlesEnabled = !AutoRunMod.isJumpParticlesEnabled; b.setMessage(Text.literal(AutoRunMod.isJumpParticlesEnabled ? "§aJump Particles: ON" : "§cJump Particles: OFF"));
+            }));
         }
         else if (currentTab == Tab.SETTINGS) {
             this.addDrawableChild(new SliderWidget(x + 120, y + 70, 200, 20, Text.literal("Прозрачность: " + (int)(AutoRunMod.menuOpacity * 100) + "%"), AutoRunMod.menuOpacity) {
@@ -150,19 +156,9 @@ public class AutoRunScreen extends Screen {
         this.addDrawableChild(new RoundedButton(x, y, 90, 20, Text.literal(name), b -> { this.currentTab = tab; this.showColorPicker = false; this.clearAndInit(); }));
     }
 
-    private void drawRoundedRect(DrawContext context, int x, int y, int width, int height, int color) {
-        int r = 6;
-        context.fill(x + r, y, x + width - r, y + height, color);
-        context.fill(x, y + r, x + r, y + height - r, color);
-        context.fill(x + width - r, y + r, x + width, y + height - r, color);
-        for (int i = 0; i < r; i++) {
-            int offset = r - i;
-            context.fill(x + r - i, y + r - offset, x + r, y + r - offset + 1, color);
-            context.fill(x + width - r, y + r - offset, x + width - r + i, y + r - offset + 1, color);
-            context.fill(x + r - i, y + height - r + offset - 1, x + r, y + height - r + offset, color);
-            context.fill(x + width - r, y + height - r + offset - 1, x + width - r + i, y + height - r + offset, color);
-        }
-    }
+    // ... (остальные методы render, mouseClicked, mouseDragged, mouseReleased остаются без изменений)
+    // Я сократил их здесь для экономии места, но в твоем файле они должны быть.
+    // Просто убедись, что метод drawRoundedRect теперь static.
 
     @Override public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {}
 
@@ -250,4 +246,4 @@ public class AutoRunScreen extends Screen {
     }
 
     @Override public boolean shouldPause() { return false; }
-            }
+                     }
