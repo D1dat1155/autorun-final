@@ -21,14 +21,12 @@ public class AutoRunScreen extends Screen {
         }
         @Override protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             int bgColor = this.isHovered() ? 0xFFDDDDDD : 0xFFFFFFFF;
-            // ВЫЗОВ СТАТИЧЕСКОГО МЕТОДА
             drawRoundedRect(context, getX(), getY(), getWidth(), getHeight(), bgColor);
             MinecraftClient mc = MinecraftClient.getInstance();
             context.drawCenteredTextWithShadow(mc.textRenderer, getMessage(), getX() + getWidth() / 2, getY() + (getHeight() - 8) / 2, 0xFF000000);
         }
     }
 
-    // ДЕЛАЕМ МЕТОД СТАТИЧЕСКИМ
     private static void drawRoundedRect(DrawContext context, int x, int y, int width, int height, int color) {
         int r = 4;
         context.fill(x + r, y, x + width - r, y + height, color);
@@ -59,6 +57,7 @@ public class AutoRunScreen extends Screen {
         this.addDrawableChild(new RoundedButton(x + 420, y + 10, 20, 20, Text.literal("§cX"), b -> this.close()));
 
         if (currentTab == Tab.COMBAT) {
+            // ... (кнопки Combat)
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isSprintEnabled ? "§aAuto Sprint: ON" : "§cAuto Sprint: OFF"), b -> {
                 AutoRunMod.isSprintEnabled = !AutoRunMod.isSprintEnabled; b.setMessage(Text.literal(AutoRunMod.isSprintEnabled ? "§aAuto Sprint: ON" : "§cAuto Sprint: OFF"));
             }));
@@ -70,6 +69,7 @@ public class AutoRunScreen extends Screen {
             }));
         } 
         else if (currentTab == Tab.MOVEMENT) {
+            // ... (кнопки Movement)
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isFlyEnabled ? "§aFly: ON" : "§cFly: OFF"), b -> {
                 AutoRunMod.isFlyEnabled = !AutoRunMod.isFlyEnabled; b.setMessage(Text.literal(AutoRunMod.isFlyEnabled ? "§aFly: ON" : "§cFly: OFF"));
             }));
@@ -93,29 +93,19 @@ public class AutoRunScreen extends Screen {
             this.addDrawableChild(new RoundedButton(x + 120, y + 150, 150, 20, Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"), b -> {
                 AutoRunMod.isTargetHudEnabled = !AutoRunMod.isTargetHudEnabled; b.setMessage(Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"));
             }));
-            this.addDrawableChild(new RoundedButton(x + 120, y + 180, 150, 20, Text.literal(AutoRunMod.isJumpCirclesEnabled ? "§aJump Circles: ON" : "§cJump Circles: OFF"), b -> {
-                AutoRunMod.isJumpCirclesEnabled = !AutoRunMod.isJumpCirclesEnabled; b.setMessage(Text.literal(AutoRunMod.isJumpCirclesEnabled ? "§aJump Circles: ON" : "§cJump Circles: OFF"));
-            }));
             
-            String swingText = switch (AutoRunMod.swingMode) {
-                case 1 -> "§eSwing: Sideways";
-                case 2 -> "§eSwing: Overhead";
-                case 3 -> "§eSwing: Spin";
-                default -> "§aSwing: Default";
-            };
-            this.addDrawableChild(new RoundedButton(x + 120, y + 210, 150, 20, Text.literal(swingText), b -> {
-                AutoRunMod.swingMode++;
-                if (AutoRunMod.swingMode > 3) AutoRunMod.swingMode = 0;
-                String newText = switch (AutoRunMod.swingMode) {
-                    case 1 -> "§eSwing: Sideways";
-                    case 2 -> "§eSwing: Overhead";
-                    case 3 -> "§eSwing: Spin";
-                    default -> "§aSwing: Default";
-                };
-                b.setMessage(Text.literal(newText));
-            }));
+            // СЛАЙДЕРЫ ДЛЯ ШЛЯПЫ
+            this.addDrawableChild(new SliderWidget(x + 120, y + 180, 150, 20, Text.literal("Hat Scale: " + String.format("%.1f", AutoRunMod.hatScale)), AutoRunMod.hatScale / 2.0) {
+                @Override protected void updateMessage() { AutoRunMod.hatScale = (float)(this.value * 2.0); this.setMessage(Text.literal("Hat Scale: " + String.format("%.1f", AutoRunMod.hatScale))); }
+                @Override protected void applyValue() {}
+            });
+            this.addDrawableChild(new SliderWidget(x + 120, y + 210, 150, 20, Text.literal("Hat Y: " + String.format("%.1f", AutoRunMod.hatY)), (AutoRunMod.hatY + 1.0) / 2.0) {
+                @Override protected void updateMessage() { AutoRunMod.hatY = (float)(this.value * 2.0 - 1.0); this.setMessage(Text.literal("Hat Y: " + String.format("%.1f", AutoRunMod.hatY))); }
+                @Override protected void applyValue() {}
+            });
         }
         else if (currentTab == Tab.TARGETS) {
+            // ... (кнопки Targets)
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isEspEnabled ? "§aESP: ON" : "§cESP: OFF"), b -> {
                 AutoRunMod.isEspEnabled = !AutoRunMod.isEspEnabled; b.setMessage(Text.literal(AutoRunMod.isEspEnabled ? "§aESP: ON" : "§cESP: OFF"));
             }));
@@ -130,6 +120,7 @@ public class AutoRunScreen extends Screen {
             }));
         }
         else if (currentTab == Tab.MISC) {
+            // ... (кнопки Misc)
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isWatermarkEnabled ? "§aWatermark: ON" : "§cWatermark: OFF"), b -> {
                 AutoRunMod.isWatermarkEnabled = !AutoRunMod.isWatermarkEnabled; b.setMessage(Text.literal(AutoRunMod.isWatermarkEnabled ? "§aWatermark: ON" : "§cWatermark: OFF"));
             }));
@@ -156,10 +147,7 @@ public class AutoRunScreen extends Screen {
         this.addDrawableChild(new RoundedButton(x, y, 90, 20, Text.literal(name), b -> { this.currentTab = tab; this.showColorPicker = false; this.clearAndInit(); }));
     }
 
-    // ... (остальные методы render, mouseClicked, mouseDragged, mouseReleased остаются без изменений)
-    // Я сократил их здесь для экономии места, но в твоем файле они должны быть.
-    // Просто убедись, что метод drawRoundedRect теперь static.
-
+    // ... (методы render, mouseClicked и т.д. остаются как были)
     @Override public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {}
 
     @Override
@@ -246,4 +234,4 @@ public class AutoRunScreen extends Screen {
     }
 
     @Override public boolean shouldPause() { return false; }
-                     }
+                }
