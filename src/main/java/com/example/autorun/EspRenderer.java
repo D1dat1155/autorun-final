@@ -19,24 +19,35 @@ public class EspRenderer {
             Vec3d cameraPos = context.camera().getPos();
             float tickDelta = context.tickCounter().getTickDelta(true);
             VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
-            
-            // Используем стандартный слой линий (он сам обрабатывает глубину)
             VertexConsumer consumer = immediate.getBuffer(RenderLayer.getLines());
 
-            matrices.push();
-            matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
+            try {
+                matrices.push();
+                matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
 
-            for (PlayerEntity player : mc.world.getPlayers()) {
-                if (player == mc.player || player.isInvisible()) continue;
-                Vec3d lerpedPos = player.getLerpedPos(tickDelta);
-                Box box = player.getBoundingBox().offset(lerpedPos.subtract(player.getPos()));
+                for (PlayerEntity player : mc.world.getPlayers()) {
+                    if (player == mc.player || player.isInvisible()) continue;
+                    Vec3d lerpedPos = player.getLerpedPos(tickDelta);
+                    Box box = player.getBoundingBox().offset(lerpedPos.subtract(player.getPos()));
 
-                if (AutoRunMod.espBox) {
-                    WorldRenderer.drawBox(matrices, consumer, box, 1.0f, 0.0f, 0.0f, 1.0f);
+                    if (AutoRunMod.espBox) {
+                        WorldRenderer.drawBox(matrices, consumer, box, 1.0f, 0.0f, 0.0f, 1.0f);
+                    }
+                    
+                    // Трассеры (Линии от камеры)
+                    if (AutoRunMod.espTracer) {
+                        Vec3d start = new Vec3d(0, 0, 0);
+                        Vec3d end = box.getCenter();
+                        consumer.vertex(matrices.peek().getPositionMatrix(), (float)start.x, (float)start.y, (float)start.z).color(0, 1, 0, 1.0f).normal(1, 0, 0);
+                        consumer.vertex(matrices.peek().getPositionMatrix(), (float)end.x, (float)end.y, (float)end.z).color(0, 1, 0, 1.0f).normal(1, 0, 0);
+                    }
                 }
+                immediate.drawCurrentLayer();
+            } catch (Exception e) {
+                // Игнорируем ошибку, чтобы не было краша
+            } finally {
+                matrices.pop(); // ВСЕГДА возвращаем матрицу, иначе экран почернеет!
             }
-            matrices.pop();
-            immediate.drawCurrentLayer();
         });
     }
 }
