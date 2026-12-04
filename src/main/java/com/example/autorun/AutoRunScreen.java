@@ -57,7 +57,6 @@ public class AutoRunScreen extends Screen {
         this.addDrawableChild(new RoundedButton(x + 420, y + 10, 20, 20, Text.literal("§cX"), b -> this.close()));
 
         if (currentTab == Tab.COMBAT) {
-            // ... (кнопки Combat)
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isSprintEnabled ? "§aAuto Sprint: ON" : "§cAuto Sprint: OFF"), b -> {
                 AutoRunMod.isSprintEnabled = !AutoRunMod.isSprintEnabled; b.setMessage(Text.literal(AutoRunMod.isSprintEnabled ? "§aAuto Sprint: ON" : "§cAuto Sprint: OFF"));
             }));
@@ -67,9 +66,13 @@ public class AutoRunScreen extends Screen {
             this.addDrawableChild(new RoundedButton(x + 120, y + 120, 150, 20, Text.literal(AutoRunMod.isAutoTotemEnabled ? "§aAutoTotem: ON" : "§cAutoTotem: OFF"), b -> {
                 AutoRunMod.isAutoTotemEnabled = !AutoRunMod.isAutoTotemEnabled; b.setMessage(Text.literal(AutoRunMod.isAutoTotemEnabled ? "§aAutoTotem: ON" : "§cAutoTotem: OFF"));
             }));
+            // Слайдер HP для тотема
+            this.addDrawableChild(new SliderWidget(x + 120, y + 150, 150, 20, Text.literal("Totem HP: " + (int)AutoRunMod.totemHp), AutoRunMod.totemHp / 20.0) {
+                @Override protected void updateMessage() { AutoRunMod.totemHp = (float)(this.value * 20.0); this.setMessage(Text.literal("Totem HP: " + (int)AutoRunMod.totemHp)); }
+                @Override protected void applyValue() {}
+            });
         } 
         else if (currentTab == Tab.MOVEMENT) {
-            // ... (кнопки Movement)
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isFlyEnabled ? "§aFly: ON" : "§cFly: OFF"), b -> {
                 AutoRunMod.isFlyEnabled = !AutoRunMod.isFlyEnabled; b.setMessage(Text.literal(AutoRunMod.isFlyEnabled ? "§aFly: ON" : "§cFly: OFF"));
             }));
@@ -90,22 +93,17 @@ public class AutoRunScreen extends Screen {
             this.addDrawableChild(new RoundedButton(x + 120, y + 120, 150, 20, Text.literal(AutoRunMod.isTrailsEnabled ? "§aTrails: ON" : "§cTrails: OFF"), b -> {
                 AutoRunMod.isTrailsEnabled = !AutoRunMod.isTrailsEnabled; b.setMessage(Text.literal(AutoRunMod.isTrailsEnabled ? "§aTrails: ON" : "§cTrails: OFF"));
             }));
-            this.addDrawableChild(new RoundedButton(x + 120, y + 150, 150, 20, Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"), b -> {
-                AutoRunMod.isTargetHudEnabled = !AutoRunMod.isTargetHudEnabled; b.setMessage(Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"));
+            
+            // ВОЗВРАЩАЕМ JUMP CIRCLES
+            this.addDrawableChild(new RoundedButton(x + 120, y + 150, 150, 20, Text.literal(AutoRunMod.isJumpCirclesEnabled ? "§aJump Circles: ON" : "§cJump Circles: OFF"), b -> {
+                AutoRunMod.isJumpCirclesEnabled = !AutoRunMod.isJumpCirclesEnabled; b.setMessage(Text.literal(AutoRunMod.isJumpCirclesEnabled ? "§aJump Circles: ON" : "§cJump Circles: OFF"));
             }));
             
-            // СЛАЙДЕРЫ ДЛЯ ШЛЯПЫ
-            this.addDrawableChild(new SliderWidget(x + 120, y + 180, 150, 20, Text.literal("Hat Scale: " + String.format("%.1f", AutoRunMod.hatScale)), AutoRunMod.hatScale / 2.0) {
-                @Override protected void updateMessage() { AutoRunMod.hatScale = (float)(this.value * 2.0); this.setMessage(Text.literal("Hat Scale: " + String.format("%.1f", AutoRunMod.hatScale))); }
-                @Override protected void applyValue() {}
-            });
-            this.addDrawableChild(new SliderWidget(x + 120, y + 210, 150, 20, Text.literal("Hat Y: " + String.format("%.1f", AutoRunMod.hatY)), (AutoRunMod.hatY + 1.0) / 2.0) {
-                @Override protected void updateMessage() { AutoRunMod.hatY = (float)(this.value * 2.0 - 1.0); this.setMessage(Text.literal("Hat Y: " + String.format("%.1f", AutoRunMod.hatY))); }
-                @Override protected void applyValue() {}
-            });
+            this.addDrawableChild(new RoundedButton(x + 120, y + 180, 150, 20, Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"), b -> {
+                AutoRunMod.isTargetHudEnabled = !AutoRunMod.isTargetHudEnabled; b.setMessage(Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"));
+            }));
         }
         else if (currentTab == Tab.TARGETS) {
-            // ... (кнопки Targets)
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isEspEnabled ? "§aESP: ON" : "§cESP: OFF"), b -> {
                 AutoRunMod.isEspEnabled = !AutoRunMod.isEspEnabled; b.setMessage(Text.literal(AutoRunMod.isEspEnabled ? "§aESP: ON" : "§cESP: OFF"));
             }));
@@ -120,7 +118,6 @@ public class AutoRunScreen extends Screen {
             }));
         }
         else if (currentTab == Tab.MISC) {
-            // ... (кнопки Misc)
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isWatermarkEnabled ? "§aWatermark: ON" : "§cWatermark: OFF"), b -> {
                 AutoRunMod.isWatermarkEnabled = !AutoRunMod.isWatermarkEnabled; b.setMessage(Text.literal(AutoRunMod.isWatermarkEnabled ? "§aWatermark: ON" : "§cWatermark: OFF"));
             }));
@@ -147,7 +144,6 @@ public class AutoRunScreen extends Screen {
         this.addDrawableChild(new RoundedButton(x, y, 90, 20, Text.literal(name), b -> { this.currentTab = tab; this.showColorPicker = false; this.clearAndInit(); }));
     }
 
-    // ... (методы render, mouseClicked и т.д. остаются как были)
     @Override public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {}
 
     @Override
@@ -234,4 +230,4 @@ public class AutoRunScreen extends Screen {
     }
 
     @Override public boolean shouldPause() { return false; }
-                }
+            }
