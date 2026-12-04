@@ -66,11 +66,6 @@ public class AutoRunScreen extends Screen {
             this.addDrawableChild(new RoundedButton(x + 120, y + 120, 150, 20, Text.literal(AutoRunMod.isAutoTotemEnabled ? "§aAutoTotem: ON" : "§cAutoTotem: OFF"), b -> {
                 AutoRunMod.isAutoTotemEnabled = !AutoRunMod.isAutoTotemEnabled; b.setMessage(Text.literal(AutoRunMod.isAutoTotemEnabled ? "§aAutoTotem: ON" : "§cAutoTotem: OFF"));
             }));
-            // Слайдер HP для тотема
-            this.addDrawableChild(new SliderWidget(x + 120, y + 150, 150, 20, Text.literal("Totem HP: " + (int)AutoRunMod.totemHp), AutoRunMod.totemHp / 20.0) {
-                @Override protected void updateMessage() { AutoRunMod.totemHp = (float)(this.value * 20.0); this.setMessage(Text.literal("Totem HP: " + (int)AutoRunMod.totemHp)); }
-                @Override protected void applyValue() {}
-            });
         } 
         else if (currentTab == Tab.MOVEMENT) {
             this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isFlyEnabled ? "§aFly: ON" : "§cFly: OFF"), b -> {
@@ -93,14 +88,11 @@ public class AutoRunScreen extends Screen {
             this.addDrawableChild(new RoundedButton(x + 120, y + 120, 150, 20, Text.literal(AutoRunMod.isTrailsEnabled ? "§aTrails: ON" : "§cTrails: OFF"), b -> {
                 AutoRunMod.isTrailsEnabled = !AutoRunMod.isTrailsEnabled; b.setMessage(Text.literal(AutoRunMod.isTrailsEnabled ? "§aTrails: ON" : "§cTrails: OFF"));
             }));
-            
-            // ВОЗВРАЩАЕМ JUMP CIRCLES
-            this.addDrawableChild(new RoundedButton(x + 120, y + 150, 150, 20, Text.literal(AutoRunMod.isJumpCirclesEnabled ? "§aJump Circles: ON" : "§cJump Circles: OFF"), b -> {
-                AutoRunMod.isJumpCirclesEnabled = !AutoRunMod.isJumpCirclesEnabled; b.setMessage(Text.literal(AutoRunMod.isJumpCirclesEnabled ? "§aJump Circles: ON" : "§cJump Circles: OFF"));
-            }));
-            
-            this.addDrawableChild(new RoundedButton(x + 120, y + 180, 150, 20, Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"), b -> {
+            this.addDrawableChild(new RoundedButton(x + 120, y + 150, 150, 20, Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"), b -> {
                 AutoRunMod.isTargetHudEnabled = !AutoRunMod.isTargetHudEnabled; b.setMessage(Text.literal(AutoRunMod.isTargetHudEnabled ? "§aTarget HUD: ON" : "§cTarget HUD: OFF"));
+            }));
+            this.addDrawableChild(new RoundedButton(x + 120, y + 180, 150, 20, Text.literal(AutoRunMod.isJumpCirclesEnabled ? "§aJump Circles: ON" : "§cJump Circles: OFF"), b -> {
+                AutoRunMod.isJumpCirclesEnabled = !AutoRunMod.isJumpCirclesEnabled; b.setMessage(Text.literal(AutoRunMod.isJumpCirclesEnabled ? "§aJump Circles: ON" : "§cJump Circles: OFF"));
             }));
         }
         else if (currentTab == Tab.TARGETS) {
@@ -132,11 +124,33 @@ public class AutoRunScreen extends Screen {
             }));
         }
         else if (currentTab == Tab.SETTINGS) {
-            this.addDrawableChild(new SliderWidget(x + 120, y + 70, 200, 20, Text.literal("Прозрачность: " + (int)(AutoRunMod.menuOpacity * 100) + "%"), AutoRunMod.menuOpacity) {
-                @Override protected void updateMessage() { AutoRunMod.menuOpacity = (float)this.value; this.setMessage(Text.literal("Прозрачность: " + (int)(AutoRunMod.menuOpacity * 100) + "%")); }
+            // НАСТРОЙКИ ВСЕХ МОДУЛЕЙ ЗДЕСЬ
+            this.addDrawableChild(new SliderWidget(x + 120, y + 50, 200, 20, Text.literal("Прозрачность меню: " + (int)(AutoRunMod.menuOpacity * 100) + "%"), AutoRunMod.menuOpacity) {
+                @Override protected void updateMessage() { AutoRunMod.menuOpacity = (float)this.value; this.setMessage(Text.literal("Прозрачность меню: " + (int)(AutoRunMod.menuOpacity * 100) + "%")); }
                 @Override protected void applyValue() {}
             });
-            this.addDrawableChild(new RoundedButton(x + 120, y + 110, 200, 20, Text.literal("Цвет меню..."), b -> { this.showColorPicker = !this.showColorPicker; }));
+            
+            this.addDrawableChild(new SliderWidget(x + 120, y + 80, 200, 20, Text.literal("Totem HP: " + (int)AutoRunMod.totemHp), AutoRunMod.totemHp / 20.0) {
+                @Override protected void updateMessage() { AutoRunMod.totemHp = (float)(this.value * 20.0); this.setMessage(Text.literal("Totem HP: " + (int)AutoRunMod.totemHp)); }
+                @Override protected void applyValue() {}
+            });
+            
+            this.addDrawableChild(new SliderWidget(x + 120, y + 110, 200, 20, Text.literal("Hat Scale: " + String.format("%.1f", AutoRunMod.hatScale)), AutoRunMod.hatScale / 2.0) {
+                @Override protected void updateMessage() { AutoRunMod.hatScale = (float)(this.value * 2.0); this.setMessage(Text.literal("Hat Scale: " + String.format("%.1f", AutoRunMod.hatScale))); }
+                @Override protected void applyValue() {}
+            });
+            
+            this.addDrawableChild(new SliderWidget(x + 120, y + 140, 200, 20, Text.literal("Hat Y: " + String.format("%.1f", AutoRunMod.hatY)), (AutoRunMod.hatY + 1.0) / 2.0) {
+                @Override protected void updateMessage() { AutoRunMod.hatY = (float)(this.value * 2.0 - 1.0); this.setMessage(Text.literal("Hat Y: " + String.format("%.1f", AutoRunMod.hatY))); }
+                @Override protected void applyValue() {}
+            });
+            
+            this.addDrawableChild(new SliderWidget(x + 120, y + 170, 200, 20, Text.literal("Jump Circle Size: " + String.format("%.1f", AutoRunMod.jumpCircleSize)), AutoRunMod.jumpCircleSize / 5.0) {
+                @Override protected void updateMessage() { AutoRunMod.jumpCircleSize = (float)(this.value * 5.0); this.setMessage(Text.literal("Jump Circle Size: " + String.format("%.1f", AutoRunMod.jumpCircleSize))); }
+                @Override protected void applyValue() {}
+            });
+            
+            this.addDrawableChild(new RoundedButton(x + 120, y + 200, 200, 20, Text.literal("Цвет меню..."), b -> { this.showColorPicker = !this.showColorPicker; }));
         }
     }
 
@@ -169,17 +183,12 @@ public class AutoRunScreen extends Screen {
         context.fill(x + 120, y + 40, x + w - 20, y + 41, 0xFF333333);
 
         if (currentTab == Tab.SETTINGS) {
-            context.drawTextWithShadow(this.textRenderer, Text.literal("Перетащи карточку HUD:"), x + 120, y + 150, 0xFFAAAAAA);
-            int hx = AutoRunMod.hudX;
-            int hy = AutoRunMod.hudY;
-            drawRoundedRect(context, hx, hy, 140, 45, 0x90000000);
-            context.drawTextWithShadow(this.textRenderer, Text.literal("Target HUD"), hx + 42, hy + 6, 0xFFFFFFFF);
-            context.fill(hx + 42, hy + 32, hx + 132, hy + 38, 0xFF550000);
-            context.fill(hx + 42, hy + 32, hx + 87, hy + 38, 0xFF55FF55);
+            context.drawTextWithShadow(this.textRenderer, Text.literal("Перетащи карточку HUD:"), x + 120, y + 235, 0xFFAAAAAA);
+            // Убрал превью HUD из сеттинга, чтобы не мешало слайдерам. Оно есть в отдельном коде TargetHUD
         }
 
         if (showColorPicker) {
-            int px = x + 120, py = y + 140;
+            int px = x + 120, py = y + 140; // Выдвигаем палитру выше, чтобы влезла
             drawRoundedRect(context, px, py, 200, 90, 0xFF151515);
             context.drawTextWithShadow(this.textRenderer, Text.literal("Выберите цвет:"), px + 10, py + 10, 0xFFFFFFFF);
             context.fill(px + 10, py + 30, px + 30, py + 50, 0xFFFF0000); 
@@ -195,6 +204,7 @@ public class AutoRunScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (currentTab == Tab.SETTINGS && button == 0) {
+            // Перетаскивание HUD (упрощенное)
             if (mouseX >= AutoRunMod.hudX && mouseX <= AutoRunMod.hudX + 140 && mouseY >= AutoRunMod.hudY && mouseY <= AutoRunMod.hudY + 45) {
                 isDraggingHud = true;
                 return true;
@@ -230,4 +240,4 @@ public class AutoRunScreen extends Screen {
     }
 
     @Override public boolean shouldPause() { return false; }
-            }
+                         }
