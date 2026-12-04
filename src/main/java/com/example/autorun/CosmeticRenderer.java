@@ -32,11 +32,9 @@ public class CosmeticRenderer {
                     Vec3d pos = player.getLerpedPos(tickDelta);
                     
                     matrices.push();
-                    // Применяем позицию и размер
                     matrices.translate(pos.x + AutoRunMod.hatX, pos.y + player.getHeight() + 0.1 + AutoRunMod.hatY, pos.z + AutoRunMod.hatZ);
                     matrices.scale(AutoRunMod.hatScale, AutoRunMod.hatScale, AutoRunMod.hatScale);
                     matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getYaw(tickDelta)));
-                    
                     Matrix4f matrix = matrices.peek().getPositionMatrix();
                     
                     int r = 160, g = 32, b = 240, a = 180; 
@@ -52,7 +50,6 @@ public class CosmeticRenderer {
                         float x2 = (float)Math.cos(angle2) * radius;
                         float z2 = (float)Math.sin(angle2) * radius;
                         
-                        // Рисуем треугольники конуса
                         consumer.vertex(matrix, x1, 0, z1).color(r, g, b, a).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
                         consumer.vertex(matrix, x2, 0, z2).color(r, g, b, a).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
                         consumer.vertex(matrix, 0, height, 0).color(r, g, b, a).texture(0.5f, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
