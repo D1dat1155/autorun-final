@@ -1,5 +1,6 @@
 package com.example.autorun;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
@@ -19,11 +20,16 @@ public class EspRenderer {
             Vec3d cameraPos = context.camera().getPos();
             float tickDelta = context.tickCounter().getTickDelta(true);
             VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
-            VertexConsumer consumer = immediate.getBuffer(RenderLayer.getLines());
+
+            // ВКЛЮЧАЕМ РЕНДЕР СКВОЗЬ СТЕНЫ
+            RenderSystem.disableDepthTest();
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
 
             try {
                 matrices.push();
                 matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
+                VertexConsumer consumer = immediate.getBuffer(RenderLayer.getLines());
 
                 for (PlayerEntity player : mc.world.getPlayers()) {
                     if (player == mc.player || player.isInvisible()) continue;
@@ -45,6 +51,9 @@ public class EspRenderer {
                 // Игнорируем
             } finally {
                 matrices.pop();
+                // ОБЯЗАТЕЛЬНО ВОЗВРАЩАЕМ ГЛУБИНУ, ИНАЧЕ БУДЕТ ЧЕРНЫЙ ЭКРАН
+                RenderSystem.enableDepthTest();
+                RenderSystem.disableBlend();
             }
         });
     }
