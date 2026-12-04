@@ -14,7 +14,7 @@ import java.util.Random;
 
 public class AutoRunMod implements ClientModInitializer {
     
-    // --- МОДУЛИ ---
+    // Модули
     public static boolean isWatermarkEnabled = true, isSprintEnabled = false, isFlyEnabled = false;
     public static boolean isEspEnabled = false, espBox = true, espSkeleton = true, espTracer = true;
     public static boolean isChinaHatEnabled = false, isParticlesEnabled = false, isTrailsEnabled = false;
@@ -23,9 +23,12 @@ public class AutoRunMod implements ClientModInitializer {
     public static boolean isScaffoldEnabled = false, isAutoTotemEnabled = false;
     public static boolean isJumpParticlesEnabled = false; 
 
-    // --- НАСТРОЙКИ ШЛЯПЫ (GIGA HAT) ---
+    // Настройки шляпы
     public static float hatScale = 1.0f;
     public static float hatX = 0.0f, hatY = 0.0f, hatZ = 0.0f;
+    
+    // Настройка автототема
+    public static float totemHp = 3.0f; // ХП, при котором берется тотем
 
     public static int scaffoldCameraMode = 0; 
     public static boolean isTargetHudEnabled = false;
@@ -87,6 +90,7 @@ public class AutoRunMod implements ClientModInitializer {
                         client.player.getX(), client.player.getY() + 0.2, client.player.getZ(), 0, 0, 0);
             }
 
+            // JUMP CIRCLES (Круг из частиц)
             if (isJumpCirclesEnabled && !client.player.isOnGround() && client.player.getVelocity().y > 0) {
                 for (int i = 0; i < 15; i++) {
                     double angle = Math.toRadians(i * 24);
