@@ -21,6 +21,9 @@ public class AutoRunMod implements ClientModInitializer {
     public static boolean isJumpCirclesEnabled = false, isAirListEnabled = false;
     public static boolean isAimBotEnabled = false, isXRayEnabled = false, isFreelookEnabled = false;
     public static boolean isScaffoldEnabled = false, isAutoTotemEnabled = false;
+    
+    // ВОТ ОНА - ПРОПАВШАЯ ПЕРЕМЕННАЯ
+    public static boolean isJumpParticlesEnabled = false; 
 
     public static int scaffoldCameraMode = 0; 
     public static boolean isTargetHudEnabled = false;
@@ -47,7 +50,6 @@ public class AutoRunMod implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            // ГЛАВНАЯ ЗАЩИТА ОТ ЧЕРНОГО ЭКРАНА ПРИ СМЕНЕ МИРА
             if (client.player == null || client.world == null) return; 
             
             while (openGuiKey.wasPressed()) client.setScreen(new AutoRunScreen());
@@ -87,7 +89,7 @@ public class AutoRunMod implements ClientModInitializer {
                         client.player.getX(), client.player.getY() + 0.2, client.player.getZ(), 0, 0, 0);
             }
 
-            // Jump Circles (Круг из частиц при прыжке)
+            // Jump Circles
             if (isJumpCirclesEnabled && !client.player.isOnGround() && client.player.getVelocity().y > 0) {
                 for (int i = 0; i < 15; i++) {
                     double angle = Math.toRadians(i * 24);
@@ -95,6 +97,15 @@ public class AutoRunMod implements ClientModInitializer {
                     double z = Math.sin(angle) * 1.5;
                     client.world.addParticle(net.minecraft.particle.ParticleTypes.END_ROD,
                             client.player.getX() + x, client.player.getY(), client.player.getZ() + z, 0, 0, 0);
+                }
+            }
+
+            // Джампскер (Частицы при прыжке)
+            if (isJumpParticlesEnabled && client.player.isOnGround() && client.options.jumpKey.isPressed()) {
+                for (int i = 0; i < 10; i++) {
+                    client.world.addParticle(net.minecraft.particle.ParticleTypes.TOTEM_OF_UNDYING,
+                        client.player.getX(), client.player.getY(), client.player.getZ(),
+                        (random.nextDouble() - 0.5) * 0.5, random.nextDouble() * 0.5, (random.nextDouble() - 0.5) * 0.5);
                 }
             }
 
