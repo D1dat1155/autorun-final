@@ -21,9 +21,11 @@ public class AutoRunMod implements ClientModInitializer {
     public static boolean isJumpCirclesEnabled = false, isAirListEnabled = false;
     public static boolean isAimBotEnabled = false, isXRayEnabled = false, isFreelookEnabled = false;
     public static boolean isScaffoldEnabled = false, isAutoTotemEnabled = false;
-    
-    // ВОТ ОНА - ПРОПАВШАЯ ПЕРЕМЕННАЯ
     public static boolean isJumpParticlesEnabled = false; 
+
+    // --- НАСТРОЙКИ ШЛЯПЫ (GIGA HAT) ---
+    public static float hatScale = 1.0f;
+    public static float hatX = 0.0f, hatY = 0.0f, hatZ = 0.0f;
 
     public static int scaffoldCameraMode = 0; 
     public static boolean isTargetHudEnabled = false;
@@ -54,7 +56,6 @@ public class AutoRunMod implements ClientModInitializer {
             
             while (openGuiKey.wasPressed()) client.setScreen(new AutoRunScreen());
 
-            // Target HUD
             if (isTargetHudEnabled) {
                 if (client.crosshairTarget instanceof EntityHitResult hitResult) {
                     Entity entity = hitResult.getEntity();
@@ -62,7 +63,6 @@ public class AutoRunMod implements ClientModInitializer {
                 }
             } else targetEntity = null;
 
-            // Спринт и Полет
             if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) client.player.setSprinting(true);
             if (isFlyEnabled) {
                 client.player.getAbilities().allowFlying = true;
@@ -72,7 +72,6 @@ public class AutoRunMod implements ClientModInitializer {
                 client.player.getAbilities().flying = false;
             }
             
-            // Частицы вокруг игрока
             if (isParticlesEnabled) {
                 for (int i = 0; i < particleCount; i++) {
                     double ox = (random.nextDouble() - 0.5) * 2 * particleRadius;
@@ -83,13 +82,11 @@ public class AutoRunMod implements ClientModInitializer {
                 }
             }
             
-            // Трейлы
             if (isTrailsEnabled && client.player.getVelocity().horizontalLengthSquared() > 0.01) {
                 client.world.addParticle(net.minecraft.particle.ParticleTypes.SOUL_FIRE_FLAME,
                         client.player.getX(), client.player.getY() + 0.2, client.player.getZ(), 0, 0, 0);
             }
 
-            // Jump Circles
             if (isJumpCirclesEnabled && !client.player.isOnGround() && client.player.getVelocity().y > 0) {
                 for (int i = 0; i < 15; i++) {
                     double angle = Math.toRadians(i * 24);
@@ -100,7 +97,6 @@ public class AutoRunMod implements ClientModInitializer {
                 }
             }
 
-            // Джампскер (Частицы при прыжке)
             if (isJumpParticlesEnabled && client.player.isOnGround() && client.options.jumpKey.isPressed()) {
                 for (int i = 0; i < 10; i++) {
                     client.world.addParticle(net.minecraft.particle.ParticleTypes.TOTEM_OF_UNDYING,
@@ -109,7 +105,6 @@ public class AutoRunMod implements ClientModInitializer {
                 }
             }
 
-            // Вызовы модулей
             if (isAimBotEnabled) AimBot.tick(client);
             if (isScaffoldEnabled) ScaffoldModule.tick(client);
             if (isAutoTotemEnabled) AutoTotem.tick(client);
