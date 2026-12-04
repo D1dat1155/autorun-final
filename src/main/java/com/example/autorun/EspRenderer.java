@@ -21,14 +21,15 @@ public class EspRenderer {
             float tickDelta = context.tickCounter().getTickDelta(true);
             VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
 
-            // ВКЛЮЧАЕМ РЕНДЕР СКВОЗЬ СТЕНЫ
-            RenderSystem.disableDepthTest();
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-
             try {
+                // Включаем рендер сквозь стены
+                RenderSystem.disableDepthTest();
+                RenderSystem.enableBlend();
+                RenderSystem.defaultBlendFunc();
+
                 matrices.push();
                 matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
+                
                 VertexConsumer consumer = immediate.getBuffer(RenderLayer.getLines());
 
                 for (PlayerEntity player : mc.world.getPlayers()) {
@@ -46,12 +47,13 @@ public class EspRenderer {
                         consumer.vertex(matrices.peek().getPositionMatrix(), (float)end.x, (float)end.y, (float)end.z).color(0, 1, 0, 1.0f).normal(1, 0, 0);
                     }
                 }
+                
                 immediate.drawCurrentLayer();
             } catch (Exception e) {
-                // Игнорируем
+                // Игнорируем ошибку рендера
             } finally {
+                // ОБЯЗАТЕЛЬНО: Закрываем матрицу и возвращаем глубину
                 matrices.pop();
-                // ОБЯЗАТЕЛЬНО ВОЗВРАЩАЕМ ГЛУБИНУ, ИНАЧЕ БУДЕТ ЧЕРНЫЙ ЭКРАН
                 RenderSystem.enableDepthTest();
                 RenderSystem.disableBlend();
             }
