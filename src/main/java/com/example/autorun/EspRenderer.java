@@ -33,8 +33,6 @@ public class EspRenderer {
                     if (AutoRunMod.espBox) {
                         WorldRenderer.drawBox(matrices, consumer, box, 1.0f, 0.0f, 0.0f, 1.0f);
                     }
-                    
-                    // Трассеры (Линии от камеры)
                     if (AutoRunMod.espTracer) {
                         Vec3d start = new Vec3d(0, 0, 0);
                         Vec3d end = box.getCenter();
@@ -44,9 +42,9 @@ public class EspRenderer {
                 }
                 immediate.drawCurrentLayer();
             } catch (Exception e) {
-                // Игнорируем ошибку, чтобы не было краша
+                // Игнорируем
             } finally {
-                matrices.pop(); // ВСЕГДА возвращаем матрицу, иначе экран почернеет!
+                matrices.pop();
             }
         });
     }
