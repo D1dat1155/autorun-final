@@ -14,14 +14,13 @@ import java.util.Random;
 
 public class AutoRunMod implements ClientModInitializer {
     
-    // Модули
+    // --- МОДУЛИ ---
     public static boolean isWatermarkEnabled = true, isSprintEnabled = false, isFlyEnabled = false;
     public static boolean isEspEnabled = false, espBox = true, espSkeleton = true, espTracer = true;
     public static boolean isChinaHatEnabled = false, isParticlesEnabled = false, isTrailsEnabled = false;
     public static boolean isJumpCirclesEnabled = false, isAirListEnabled = false;
     public static boolean isAimBotEnabled = false, isXRayEnabled = false, isFreelookEnabled = false;
-    public static boolean isScaffoldEnabled = false;
-    public static boolean isAutoTotemEnabled = false; // НОВОЕ
+    public static boolean isScaffoldEnabled = false, isAutoTotemEnabled = false;
 
     public static int scaffoldCameraMode = 0; 
     public static boolean isTargetHudEnabled = false;
@@ -48,10 +47,12 @@ public class AutoRunMod implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.player == null || client.world == null) return; // ЗАЩИТА ОТ ЧЕРНОГО ЭКРАНА
+            // ГЛАВНАЯ ЗАЩИТА ОТ ЧЕРНОГО ЭКРАНА ПРИ СМЕНЕ МИРА
+            if (client.player == null || client.world == null) return; 
             
             while (openGuiKey.wasPressed()) client.setScreen(new AutoRunScreen());
 
+            // Target HUD
             if (isTargetHudEnabled) {
                 if (client.crosshairTarget instanceof EntityHitResult hitResult) {
                     Entity entity = hitResult.getEntity();
@@ -59,6 +60,7 @@ public class AutoRunMod implements ClientModInitializer {
                 }
             } else targetEntity = null;
 
+            // Спринт и Полет
             if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) client.player.setSprinting(true);
             if (isFlyEnabled) {
                 client.player.getAbilities().allowFlying = true;
@@ -67,6 +69,8 @@ public class AutoRunMod implements ClientModInitializer {
                 client.player.getAbilities().allowFlying = false;
                 client.player.getAbilities().flying = false;
             }
+            
+            // Частицы вокруг игрока
             if (isParticlesEnabled) {
                 for (int i = 0; i < particleCount; i++) {
                     double ox = (random.nextDouble() - 0.5) * 2 * particleRadius;
@@ -83,7 +87,7 @@ public class AutoRunMod implements ClientModInitializer {
                         client.player.getX(), client.player.getY() + 0.2, client.player.getZ(), 0, 0, 0);
             }
 
-            // Jump Circles (Частицы по кругу при прыжке)
+            // Jump Circles (Круг из частиц при прыжке)
             if (isJumpCirclesEnabled && !client.player.isOnGround() && client.player.getVelocity().y > 0) {
                 for (int i = 0; i < 15; i++) {
                     double angle = Math.toRadians(i * 24);
@@ -94,9 +98,10 @@ public class AutoRunMod implements ClientModInitializer {
                 }
             }
 
+            // Вызовы модулей
             if (isAimBotEnabled) AimBot.tick(client);
             if (isScaffoldEnabled) ScaffoldModule.tick(client);
             if (isAutoTotemEnabled) AutoTotem.tick(client);
         });
     }
-                                             }
+}
