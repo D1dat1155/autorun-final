@@ -32,7 +32,7 @@ public class AutoRunMod implements ClientModInitializer {
     
     public static float killAuraRange = 3.0f;
     public static int killAuraCPS = 10;
-    public static boolean killAuraSilent = true; // Оставили переменную для меню
+    public static boolean killAuraSilent = true; // Переменная для меню
 
     public static int scaffoldCameraMode = 0; 
     public static LivingEntity targetEntity = null;
@@ -123,7 +123,7 @@ public class AutoRunMod implements ClientModInitializer {
                 } else {
                     Entity target = KillAura.getTarget(client, killAuraRange);
                     if (target != null) {
-                        // ИСПРАВЛЕНО: убран 3-й аргумент
+                        // ИСПРАВЛЕНО: вызов без третьего аргумента
                         KillAura.attack(client, target); 
                         killAuraDelay = 20 / killAuraCPS; 
                     }
