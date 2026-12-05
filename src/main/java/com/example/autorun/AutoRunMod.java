@@ -14,12 +14,12 @@ import java.util.Random;
 
 public class AutoRunMod implements ClientModInitializer {
     
-    // Модули
+    // Модули (X-Ray УДАЛЕН)
     public static boolean isWatermarkEnabled = true, isSprintEnabled = false, isFlyEnabled = false;
     public static boolean isEspEnabled = false, espBox = true, espSkeleton = false, espTracer = false;
     public static boolean isChinaHatEnabled = false, isParticlesEnabled = false, isTrailsEnabled = false;
     public static boolean isJumpCirclesEnabled = false, isAirListEnabled = false;
-    public static boolean isAimBotEnabled = false, isXRayEnabled = false, isFreelookEnabled = false;
+    public static boolean isAimBotEnabled = false, isFreelookEnabled = false;
     public static boolean isScaffoldEnabled = false, isAutoTotemEnabled = false, isKillAuraEnabled = false;
 
     public static boolean isTargetHudEnabled = true; 
@@ -42,9 +42,8 @@ public class AutoRunMod implements ClientModInitializer {
     public static int targetTimer = 0; 
     public static int hudX = 100, hudY = 100;
     
-    // Цвет по умолчанию (Темно-серый/Фиолетовый, не розовый)
     public static float menuRed = 0.1f, menuGreen = 0.1f, menuBlue = 0.15f, menuOpacity = 0.85f; 
-    public static float menuScale = 0.8f; // Масштаб меню (для телефонов)
+    public static float menuScale = 0.8f; 
     
     private static KeyBinding openGuiKey;
     private static final Random random = new Random();
@@ -67,7 +66,7 @@ public class AutoRunMod implements ClientModInitializer {
             
             while (openGuiKey.wasPressed()) client.setScreen(new AutoRunScreen());
 
-            // Target HUD Logic
+            // Target HUD
             if (targetEntity != null) {
                 if (targetEntity.isDead() || targetEntity.getHealth() <= 0 || client.player.distanceTo(targetEntity) > 20) {
                     targetTimer--;
@@ -89,7 +88,7 @@ public class AutoRunMod implements ClientModInitializer {
                 }
             }
 
-            // Спринт, Полет
+            // Модули
             if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) client.player.setSprinting(true);
             if (isFlyEnabled) {
                 client.player.getAbilities().allowFlying = true;
@@ -99,12 +98,12 @@ public class AutoRunMod implements ClientModInitializer {
                 client.player.getAbilities().flying = false;
             }
             
-            // ЧАСТИЦЫ
+            // ЧАСТИЦЫ (Летают по миру)
             if (isParticlesEnabled) {
                 for (int i = 0; i < 5; i++) {
-                    double ox = (random.nextDouble() - 0.5) * 2.0;
-                    double oy = (random.nextDouble() - 0.5) * 2.0;
-                    double oz = (random.nextDouble() - 0.5) * 2.0;
+                    double ox = (random.nextDouble() - 0.5) * 50; // Радиус 50 блоков
+                    double oy = (random.nextDouble() - 0.5) * 20;
+                    double oz = (random.nextDouble() - 0.5) * 50;
                     client.world.addParticle(net.minecraft.particle.ParticleTypes.END_ROD, client.player.getX() + ox, client.player.getY() + oy, client.player.getZ() + oz, 0, 0.05, 0);
                 }
             }
@@ -120,19 +119,18 @@ public class AutoRunMod implements ClientModInitializer {
                 }
             }
 
-            // Модули
             if (isAimBotEnabled) AimBot.tick(client);
             if (isScaffoldEnabled) ScaffoldModule.tick(client);
             if (isAutoTotemEnabled) AutoTotem.tick(client);
             
-            // KILLAURA
+            // KILLAURA (От 3-го лица)
             if (isKillAuraEnabled) {
                 if (killAuraDelay > 0) {
                     killAuraDelay--;
                 } else {
                     Entity target = KillAura.getTarget(client, killAuraRange);
                     if (target != null) {
-                        KillAura.attack(client, target, killAuraSilent);
+                        KillAura.attack(client, target);
                         killAuraDelay = 20 / killAuraCPS; 
                     }
                 }
