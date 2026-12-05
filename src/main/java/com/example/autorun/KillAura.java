@@ -38,8 +38,12 @@ public class KillAura {
         mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(targetYaw, targetPitch, mc.player.isOnGround()));
 
         // 2. Плавно поворачиваем голову для отображения (3-е лицо)
-        // Ограничиваем скорость поворота, чтобы не было тряски
-        float maxRotationSpeed = 15.0f; // градусов за тик
+        // Обновляем prevYaw и prevPitch для правильной интерполяции
+        mc.player.prevYaw = mc.player.getYaw();
+        mc.player.prevPitch = mc.player.getPitch();
+        mc.player.prevHeadYaw = mc.player.getHeadYaw();
+        
+        float maxRotationSpeed = 20.0f; // градусов за тик
         float yawDiff = MathHelper.wrapDegrees(targetYaw - mc.player.getHeadYaw());
         float pitchDiff = MathHelper.wrapDegrees(targetPitch - mc.player.getPitch());
         
