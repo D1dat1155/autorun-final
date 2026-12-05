@@ -32,7 +32,6 @@ public class AutoRunMod implements ClientModInitializer {
     
     public static float killAuraRange = 3.0f;
     public static int killAuraCPS = 10;
-    public static boolean killAuraSilent = true; // Переменная для меню
 
     public static int scaffoldCameraMode = 0; 
     public static LivingEntity targetEntity = null;
@@ -117,13 +116,18 @@ public class AutoRunMod implements ClientModInitializer {
             if (isScaffoldEnabled) ScaffoldModule.tick(client);
             if (isAutoTotemEnabled) AutoTotem.tick(client);
             
+            // --- KILLAURA ---
             if (isKillAuraEnabled) {
+                // 1. Плавно крутим голову (3-е лицо) КАЖДЫЙ ТИК
+                KillAura.tick(client); 
+
+                // 2. Бьем с задержкой (CPS)
                 if (killAuraDelay > 0) {
                     killAuraDelay--;
                 } else {
                     Entity target = KillAura.getTarget(client, killAuraRange);
                     if (target != null) {
-                        // ИСПРАВЛЕНО: вызов без третьего аргумента
+                        // Вызываем attack, который делает Silent Aim
                         KillAura.attack(client, target); 
                         killAuraDelay = 20 / killAuraCPS; 
                     }
