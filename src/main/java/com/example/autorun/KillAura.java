@@ -35,12 +35,23 @@ public class KillAura {
         float targetPitch = (float) (-Math.toDegrees(Math.atan2(dy, dist)));
 
         if (silent) {
-            // Пакет на сервер
             mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(targetYaw, targetPitch, mc.player.isOnGround()));
             
-            // Визуальный плавный поворот головы (для 3-го лица, без дерганий)
+            // Плавный поворот головы с ограничением скорости
             float yawDiff = MathHelper.wrapDegrees(targetYaw - mc.player.getHeadYaw());
-            mc.player.setHeadYaw(mc.player.getHeadYaw() + yawDiff * 0.5f);
+            float pitchDiff = MathHelper.wrapDegrees(targetPitch - mc.player.getPitch());
+            
+            // Ограничение: 12 градусов за тик
+            float maxYawChange = 12.0f;
+            float maxPitchChange = 8.0f;
+            
+            if (yawDiff > maxYawChange) yawDiff = maxYawChange;
+            if (yawDiff < -maxYawChange) yawDiff = -maxYawChange;
+            if (pitchDiff > maxPitchChange) pitchDiff = maxPitchChange;
+            if (pitchDiff < -maxPitchChange) pitchDiff = -maxPitchChange;
+            
+            mc.player.setHeadYaw(mc.player.getHeadYaw() + yawDiff);
+            mc.player.setPitch(mc.player.getPitch() + pitchDiff);
         } else {
             mc.player.setYaw(targetYaw);
             mc.player.setPitch(targetPitch);
