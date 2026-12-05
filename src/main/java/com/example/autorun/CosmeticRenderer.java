@@ -22,20 +22,19 @@ public class CosmeticRenderer {
             float tickDelta = context.tickCounter().getTickDelta(true);
             VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
             
-            // ЖЕСТКАЯ ЗАЩИТА
             try {
-                VertexConsumer consumer = immediate.getBuffer(RenderLayer.getEntityTranslucent(Identifier.of("minecraft", "textures/block/purple_concrete.png")));
+                // Используем непрозрачный слой для заполнения пробелов
+                VertexConsumer consumer = immediate.getBuffer(RenderLayer.getEntitySolid(Identifier.of("minecraft", "textures/block/purple_concrete.png")));
                 matrices.push();
                 matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
 
                 for (PlayerEntity player : mc.world.getPlayers()) {
-                    if (player.isInvisible()) continue; // Теперь рендерит и на тебе (3-е лицо)
+                    if (player.isInvisible()) continue;
                     Vec3d pos = player.getLerpedPos(tickDelta);
                     
                     matrices.push();
                     matrices.translate(pos.x + AutoRunMod.hatX, pos.y + player.getHeight() + 0.1 + AutoRunMod.hatY, pos.z + AutoRunMod.hatZ);
                     
-                    // Применяем настройки: масштаб и "Droop" (расширение вниз)
                     float scaleX = AutoRunMod.hatScale + AutoRunMod.hatDroop;
                     float scaleY = AutoRunMod.hatScale - AutoRunMod.hatDroop;
                     float scaleZ = AutoRunMod.hatScale + AutoRunMod.hatDroop;
@@ -44,10 +43,10 @@ public class CosmeticRenderer {
                     matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getYaw(tickDelta)));
                     Matrix4f matrix = matrices.peek().getPositionMatrix();
                     
-                    int r = 160, g = 32, b = 240, a = 150; 
+                    int r = 160, g = 32, b = 240, a = 255;
                     float radius = 0.5f;
                     float height = 1.0f;
-                    int segments = 16;
+                    int segments = 32; // Увеличили для гладкости
                     
                     for (int i = 0; i < segments; i++) {
                         float angle1 = (float)(i * 2 * Math.PI / segments);
@@ -65,9 +64,9 @@ public class CosmeticRenderer {
                 }
                 immediate.draw();
             } catch (Exception e) {
-                // Игнорируем ошибку
+                // Игнорируем
             } finally {
-                matrices.pop(); // ОБЯЗАТЕЛЬНО, ИНАЧЕ ЧЕРНЫЕ БЛОКИ
+                matrices.pop();
             }
         });
     }
