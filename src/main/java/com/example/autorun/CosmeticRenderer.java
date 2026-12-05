@@ -22,19 +22,25 @@ public class CosmeticRenderer {
             float tickDelta = context.tickCounter().getTickDelta(true);
             VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
             
+            // ЖЕСТКАЯ ЗАЩИТА
             try {
                 VertexConsumer consumer = immediate.getBuffer(RenderLayer.getEntityTranslucent(Identifier.of("minecraft", "textures/block/purple_concrete.png")));
                 matrices.push();
                 matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
 
-                // ВКЛЮЧАЕМ СЕБЯ В ЦИКЛ (для 3-го лица)
                 for (PlayerEntity player : mc.world.getPlayers()) {
-                    if (player.isInvisible()) continue;
+                    if (player.isInvisible()) continue; // Теперь рендерит и на тебе (3-е лицо)
                     Vec3d pos = player.getLerpedPos(tickDelta);
                     
                     matrices.push();
                     matrices.translate(pos.x + AutoRunMod.hatX, pos.y + player.getHeight() + 0.1 + AutoRunMod.hatY, pos.z + AutoRunMod.hatZ);
-                    matrices.scale(AutoRunMod.hatScale, AutoRunMod.hatScale, AutoRunMod.hatScale);
+                    
+                    // Применяем настройки: масштаб и "Droop" (расширение вниз)
+                    float scaleX = AutoRunMod.hatScale + AutoRunMod.hatDroop;
+                    float scaleY = AutoRunMod.hatScale - AutoRunMod.hatDroop;
+                    float scaleZ = AutoRunMod.hatScale + AutoRunMod.hatDroop;
+                    matrices.scale(scaleX, scaleY, scaleZ);
+                    
                     matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getYaw(tickDelta)));
                     Matrix4f matrix = matrices.peek().getPositionMatrix();
                     
@@ -59,9 +65,9 @@ public class CosmeticRenderer {
                 }
                 immediate.draw();
             } catch (Exception e) {
-                // Игнорируем
+                // Игнорируем ошибку
             } finally {
-                matrices.pop();
+                matrices.pop(); // ОБЯЗАТЕЛЬНО, ИНАЧЕ ЧЕРНЫЕ БЛОКИ
             }
         });
     }
