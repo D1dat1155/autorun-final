@@ -14,7 +14,7 @@ import java.util.Random;
 
 public class AutoRunMod implements ClientModInitializer {
     
-    // Модули (X-Ray УДАЛЕН)
+    // X-Ray УДАЛЕН
     public static boolean isWatermarkEnabled = true, isSprintEnabled = false, isFlyEnabled = false;
     public static boolean isEspEnabled = false, espBox = true, espSkeleton = false, espTracer = false;
     public static boolean isChinaHatEnabled = false, isParticlesEnabled = false, isTrailsEnabled = false;
@@ -27,12 +27,10 @@ public class AutoRunMod implements ClientModInitializer {
     public static float aimBotRange = 5.0f, aimBotSpeed = 0.5f;
     public static int swingMode = 0; 
 
-    // Настройки
     public static float hatScale = 1.0f, hatX = 0.0f, hatY = 0.0f, hatZ = 0.0f, hatDroop = 0.0f;
     public static float totemHp = 3.0f; 
     public static float jumpCircleSize = 1.5f;
     
-    // KillAura
     public static float killAuraRange = 3.0f;
     public static int killAuraCPS = 10;
     public static boolean killAuraSilent = true;
@@ -66,7 +64,6 @@ public class AutoRunMod implements ClientModInitializer {
             
             while (openGuiKey.wasPressed()) client.setScreen(new AutoRunScreen());
 
-            // Target HUD
             if (targetEntity != null) {
                 if (targetEntity.isDead() || targetEntity.getHealth() <= 0 || client.player.distanceTo(targetEntity) > 20) {
                     targetTimer--;
@@ -88,7 +85,6 @@ public class AutoRunMod implements ClientModInitializer {
                 }
             }
 
-            // Модули
             if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) client.player.setSprinting(true);
             if (isFlyEnabled) {
                 client.player.getAbilities().allowFlying = true;
@@ -98,10 +94,9 @@ public class AutoRunMod implements ClientModInitializer {
                 client.player.getAbilities().flying = false;
             }
             
-            // ЧАСТИЦЫ (Летают по миру)
             if (isParticlesEnabled) {
                 for (int i = 0; i < 5; i++) {
-                    double ox = (random.nextDouble() - 0.5) * 50; // Радиус 50 блоков
+                    double ox = (random.nextDouble() - 0.5) * 50; 
                     double oy = (random.nextDouble() - 0.5) * 20;
                     double oz = (random.nextDouble() - 0.5) * 50;
                     client.world.addParticle(net.minecraft.particle.ParticleTypes.END_ROD, client.player.getX() + ox, client.player.getY() + oy, client.player.getZ() + oz, 0, 0.05, 0);
@@ -123,14 +118,14 @@ public class AutoRunMod implements ClientModInitializer {
             if (isScaffoldEnabled) ScaffoldModule.tick(client);
             if (isAutoTotemEnabled) AutoTotem.tick(client);
             
-            // KILLAURA (От 3-го лица)
             if (isKillAuraEnabled) {
                 if (killAuraDelay > 0) {
                     killAuraDelay--;
                 } else {
                     Entity target = KillAura.getTarget(client, killAuraRange);
                     if (target != null) {
-                        KillAura.attack(client, target);
+                        // ИСПРАВЛЕНО: передаем 3-й аргумент (silent)
+                        KillAura.attack(client, target, killAuraSilent); 
                         killAuraDelay = 20 / killAuraCPS; 
                     }
                 }
