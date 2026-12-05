@@ -1,5 +1,6 @@
 package com.example.autorun;
 
+import com.mojang.blaze3d.systems.RenderSystem; // <--- ВОТ ОН, ДОБАВЛЕН
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
@@ -23,7 +24,7 @@ public class CosmeticRenderer {
             VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
             
             try {
-                RenderSystem.enableBlend(); // Включаем прозрачность
+                RenderSystem.enableBlend(); 
                 VertexConsumer consumer = immediate.getBuffer(RenderLayer.getEntityTranslucent(Identifier.of("minecraft", "textures/block/purple_concrete.png")));
                 matrices.push();
                 matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
@@ -46,7 +47,7 @@ public class CosmeticRenderer {
                     int r = 160, g = 32, b = 240, a = 150;
                     float radius = 0.5f;
                     float height = 1.0f;
-                    int segments = 32; // 32 сегмента для гладкости
+                    int segments = 32; 
                     
                     for (int i = 0; i < segments; i++) {
                         float angle1 = (float)(i * 2 * Math.PI / segments);
@@ -67,7 +68,6 @@ public class CosmeticRenderer {
                 // Игнорируем
             } finally {
                 matrices.pop();
-                // ГЛАВНОЕ: возвращаем состояния, чтобы не было черных текстур
                 RenderSystem.disableBlend();
                 RenderSystem.depthMask(true);
                 RenderSystem.enableDepthTest();
