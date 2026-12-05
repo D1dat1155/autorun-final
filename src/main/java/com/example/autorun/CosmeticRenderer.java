@@ -27,18 +27,18 @@ public class CosmeticRenderer {
                 matrices.push();
                 matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
 
+                // ВКЛЮЧАЕМ СЕБЯ В ЦИКЛ (для 3-го лица)
                 for (PlayerEntity player : mc.world.getPlayers()) {
-                    if (player == mc.player || player.isInvisible()) continue;
+                    if (player.isInvisible()) continue;
                     Vec3d pos = player.getLerpedPos(tickDelta);
                     
                     matrices.push();
                     matrices.translate(pos.x + AutoRunMod.hatX, pos.y + player.getHeight() + 0.1 + AutoRunMod.hatY, pos.z + AutoRunMod.hatZ);
-                    // Droop = наклон вниз и расширение
-                    matrices.scale(AutoRunMod.hatScale + AutoRunMod.hatDroop, AutoRunMod.hatScale - AutoRunMod.hatDroop, AutoRunMod.hatScale + AutoRunMod.hatDroop);
+                    matrices.scale(AutoRunMod.hatScale, AutoRunMod.hatScale, AutoRunMod.hatScale);
                     matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getYaw(tickDelta)));
                     Matrix4f matrix = matrices.peek().getPositionMatrix();
                     
-                    int r = 160, g = 32, b = 240, a = 150; // Полупрозрачный
+                    int r = 160, g = 32, b = 240, a = 150; 
                     float radius = 0.5f;
                     float height = 1.0f;
                     int segments = 16;
