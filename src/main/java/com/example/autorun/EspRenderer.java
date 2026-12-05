@@ -1,51 +1,57 @@
 package com.example.autorun;
 
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.render.*;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Matrix4f;
-import org.joml.Vector4f;
 
-public class EspRenderer implements HudRenderCallback {
-    @Override
-    public void onHudRender(DrawContext context, RenderTickCounter tickCounter) {
-        if (!AutoRunMod.isEspEnabled) return;
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.player == null || mc.world == null) return;
+public class EspRenderer {
+    public static void register() {
+        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
+            if (!AutoRunMod.isEspEnabled) return;
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (mc.player == null || mc.world == null) return;
 
-        Matrix4f matrix = mc.gameRenderer.getBasicProjectionMatrix(mc.options.getFov().getValue());
-        Vector4f pos = new Vector4f();
-        
-        // ИСПРАВЛЕНО: приведение к float
-        float scale = (float) mc.getWindow().getScaleFactor(); 
+            MatrixStack matrices = context.matrixStack();
+            Vec3d cameraPos = context.camera().getPos();
+            float tickDelta = context.tickCounter().getTickDelta(true);
+            VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
+            VertexConsumer consumer = immediate.getBuffer(RenderLayer.getLines());
 
-        for (PlayerEntity player : mc.world.getPlayers()) {
-            if (player == mc.player || player.isInvisible()) continue;
-            
-            Vec3d target = player.getPos().add(0, player.getHeight() / 2, 0);
-            Vec3d cam = mc.gameRenderer.getCamera().getPos();
-            Vec3d diff = target.subtract(cam);
-            
-            Vec3d look = mc.player.getRotationVec(1.0f);
-            if (diff.dotProduct(look) < 0) continue; 
-
-            pos.set((float)diff.x, (float)diff.y, (float)diff.z, 1.0f);
-            pos.mul(matrix);
-            
-            if (pos.w > 0) {
-                float screenX = (pos.x / pos.w) * 0.5f + 0.5f;
-                float screenY = -(pos.y / pos.w) * 0.5f + 0.5f;
+            try {
+                RenderSystem.disableDepthTest(); // Видно сквозь стены
+                RenderSystem.enableBlend();
                 
-                int x = (int)(screenX * mc.getWindow().getScaledWidth());
-                int y = (int)(screenY * mc.getWindow().getScaledHeight());
-                
-                int w = 20;
-                int h = 40;
-                context.drawBorder(x - w/2, y - h/2, w, h, 0xFFFF0000);
+                matrices.push();
+                matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
+
+                for (PlayerEntity player : mc.world.getPlayers()) {
+                    if (player == mc.player || player.isInvisible()) continue;
+                    Vec3d lerpedPos = player.getLerpedPos(tickDelta);
+                    Box box = player.getBoundingBox().offset(lerpedPos.subtract(player.getPos()));
+
+                    if (AutoRunMod.espBox) {
+                        WorldRenderer.drawBox(matrices, consumer, box, 1.0f, 0.0f, 0.0f, 1.0f);
+                    }
+                    if (AutoRunMod.espTracer) {
+                        Vec3d start = new Vec3d(0, 0, 0);
+                        Vec3d end = box.getCenter();
+                        consumer.vertex(matrices.peek().getPositionMatrix(), (float)start.x, (float)start.y, (float)start.z).color(0, 1, 0, 1.0f).normal(1, 0, 0);
+                        consumer.vertex(matrices.peek().getPositionMatrix(), (float)end.x, (float)end.y, (float)end.z).color(0, 1, 0, 1.0f).normal(1, 0, 0);
+                    }
+                }
+                immediate.drawCurrentLayer();
+            } catch (Exception e) {
+                // Игнорируем
+            } finally {
+                matrices.pop();
+                RenderSystem.enableDepthTest(); // ОБЯЗАТЕЛЬНО ВОЗВРАЩАЕМ
+                RenderSystem.disableBlend();
             }
-        }
+        });
     }
 }
