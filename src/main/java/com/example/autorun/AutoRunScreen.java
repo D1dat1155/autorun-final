@@ -142,7 +142,7 @@ public class AutoRunScreen extends Screen {
             this.addDrawableChild(new RoundedButton(btnX, y + (int)(60 * s) + step, btnW, btnH, Text.literal(AutoRunMod.isAirListEnabled ? "§aAirList: ON" : "§cAirList: OFF"), b -> {
                 AutoRunMod.isAirListEnabled = !AutoRunMod.isAirListEnabled; b.setMessage(Text.literal(AutoRunMod.isAirListEnabled ? "§aAirList: ON" : "§cAirList: OFF"));
             }));
-            // УДАЛЕНА КНОПКА X-RAY
+            // Кнопка X-Ray удалена
             this.addDrawableChild(new RoundedButton(btnX, y + (int)(60 * s) + step * 2, btnW, btnH, Text.literal(AutoRunMod.isJumpParticlesEnabled ? "§aJump Particles: ON" : "§cJump Particles: OFF"), b -> {
                 AutoRunMod.isJumpParticlesEnabled = !AutoRunMod.isJumpParticlesEnabled; b.setMessage(Text.literal(AutoRunMod.isJumpParticlesEnabled ? "§aJump Particles: ON" : "§cJump Particles: OFF"));
             }));
@@ -264,4 +264,4 @@ public class AutoRunScreen extends Screen {
     }
 
     @Override public boolean shouldPause() { return false; }
-                    }
+                                                                                                  }
