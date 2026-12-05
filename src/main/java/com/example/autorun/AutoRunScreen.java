@@ -142,7 +142,6 @@ public class AutoRunScreen extends Screen {
             this.addDrawableChild(new RoundedButton(btnX, y + (int)(60 * s) + step, btnW, btnH, Text.literal(AutoRunMod.isAirListEnabled ? "§aAirList: ON" : "§cAirList: OFF"), b -> {
                 AutoRunMod.isAirListEnabled = !AutoRunMod.isAirListEnabled; b.setMessage(Text.literal(AutoRunMod.isAirListEnabled ? "§aAirList: ON" : "§cAirList: OFF"));
             }));
-            // Кнопка X-Ray удалена
             this.addDrawableChild(new RoundedButton(btnX, y + (int)(60 * s) + step * 2, btnW, btnH, Text.literal(AutoRunMod.isJumpParticlesEnabled ? "§aJump Particles: ON" : "§cJump Particles: OFF"), b -> {
                 AutoRunMod.isJumpParticlesEnabled = !AutoRunMod.isJumpParticlesEnabled; b.setMessage(Text.literal(AutoRunMod.isJumpParticlesEnabled ? "§aJump Particles: ON" : "§cJump Particles: OFF"));
             }));
@@ -177,8 +176,8 @@ public class AutoRunScreen extends Screen {
                     @Override protected void updateMessage() { AutoRunMod.hatScale = (float)(this.value * 2.0); this.setMessage(Text.literal("Scale: " + String.format("%.1f", AutoRunMod.hatScale))); }
                     @Override protected void applyValue() {}
                 });
-                this.addDrawableChild(new SliderWidget(btnX, y + (int)(70 * s) + step, btnW, btnH, Text.literal("Droop: " + String.format("%.1f", AutoRunMod.hatDroop)), AutoRunMod.hatDroop) {
-                    @Override protected void updateMessage() { AutoRunMod.hatDroop = (float)this.value; this.setMessage(Text.literal("Droop: " + String.format("%.1f", AutoRunMod.hatDroop))); }
+                this.addDrawableChild(new SliderWidget(btnX, y + (int)(70 * s) + step, btnW, btnH, Text.literal("Droop (Ширина): " + String.format("%.1f", AutoRunMod.hatDroop)), AutoRunMod.hatDroop) {
+                    @Override protected void updateMessage() { AutoRunMod.hatDroop = (float)this.value; this.setMessage(Text.literal("Droop (Ширина): " + String.format("%.1f", AutoRunMod.hatDroop))); }
                     @Override protected void applyValue() {}
                 });
             } else if (currentSub == SettingsSub.KILLAURA) {
@@ -264,4 +263,4 @@ public class AutoRunScreen extends Screen {
     }
 
     @Override public boolean shouldPause() { return false; }
-                                                                                                  }
+                                                       }
