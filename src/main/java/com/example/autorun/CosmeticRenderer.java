@@ -1,6 +1,6 @@
 package com.example.autorun;
 
-import com.mojang.blaze3d.systems.RenderSystem; // <--- ВОТ ОН, ДОБАВЛЕН
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
@@ -24,8 +24,11 @@ public class CosmeticRenderer {
             VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
             
             try {
-                RenderSystem.enableBlend(); 
+                RenderSystem.enableBlend();
+                RenderSystem.defaultBlendFunc();
+                // Используем TRIANGLE_FAN для гладкого конуса без дырок
                 VertexConsumer consumer = immediate.getBuffer(RenderLayer.getEntityTranslucent(Identifier.of("minecraft", "textures/block/purple_concrete.png")));
+                
                 matrices.push();
                 matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
 
@@ -47,20 +50,20 @@ public class CosmeticRenderer {
                     int r = 160, g = 32, b = 240, a = 150;
                     float radius = 0.5f;
                     float height = 1.0f;
-                    int segments = 32; 
+                    int segments = 32;
                     
-                    for (int i = 0; i < segments; i++) {
-                        float angle1 = (float)(i * 2 * Math.PI / segments);
-                        float angle2 = (float)((i + 1) * 2 * Math.PI / segments);
-                        float x1 = (float)Math.cos(angle1) * radius;
-                        float z1 = (float)Math.sin(angle1) * radius;
-                        float x2 = (float)Math.cos(angle2) * radius;
-                        float z2 = (float)Math.sin(angle2) * radius;
-                        
-                        consumer.vertex(matrix, x1, 0, z1).color(r, g, b, a).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
-                        consumer.vertex(matrix, x2, 0, z2).color(r, g, b, a).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
-                        consumer.vertex(matrix, 0, height, 0).color(r, g, b, a).texture(0.5f, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                    // Рисуем конус как единую фигуру (TRIANGLE_FAN)
+                    // Центральная вершина (верхушка)
+                    consumer.vertex(matrix, 0, height, 0).color(r, g, b, a).texture(0.5f, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+                    
+                    // Основание
+                    for (int i = 0; i <= segments; i++) {
+                        float angle = (float)(i * 2 * Math.PI / segments);
+                        float x = (float)Math.cos(angle) * radius;
+                        float z = (float)Math.sin(angle) * radius;
+                        consumer.vertex(matrix, x, 0, z).color(r, g, b, a).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
                     }
+                    
                     matrices.pop();
                 }
                 immediate.draw();
@@ -68,10 +71,11 @@ public class CosmeticRenderer {
                 // Игнорируем
             } finally {
                 matrices.pop();
+                // ГЛАВНЫЙ ФИКС ЧЕРНЫХ ТЕКСТУР: возвращаем все состояния
                 RenderSystem.disableBlend();
                 RenderSystem.depthMask(true);
                 RenderSystem.enableDepthTest();
             }
         });
     }
-}
+                            }
