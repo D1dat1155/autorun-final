@@ -13,6 +13,8 @@ public class AutoRunScreen extends Screen {
     
     private Tab currentTab = Tab.COMBAT;
     private SettingsSub currentSub = SettingsSub.MAIN;
+    private boolean showColorPicker = false;
+    private boolean isDraggingHud = false;
 
     public AutoRunScreen() { super(Text.literal("")); }
 
@@ -45,101 +47,152 @@ public class AutoRunScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        int x = (this.width - 450) / 2;
-        int y = (this.height - 280) / 2;
+        float s = AutoRunMod.menuScale;
+        int w = (int)(450 * s);
+        int h = (int)(280 * s);
+        int x = (this.width - w) / 2;
+        int y = (this.height - h) / 2;
 
-        addTabButton("Combat", Tab.COMBAT, x + 5, y + 40);
-        addTabButton("Movement", Tab.MOVEMENT, x + 5, y + 65);
-        addTabButton("Visuals", Tab.VISUALS, x + 5, y + 90);
-        addTabButton("Targets", Tab.TARGETS, x + 5, y + 115);
-        addTabButton("Misc", Tab.MISC, x + 5, y + 140);
-        addTabButton("Settings", Tab.SETTINGS, x + 5, y + 235);
+        // Вкладки (с учетом масштаба)
+        addTabButton("Combat", Tab.COMBAT, x + 5, y + (int)(40 * s), (int)(90 * s), (int)(20 * s));
+        addTabButton("Movement", Tab.MOVEMENT, x + 5, y + (int)(65 * s), (int)(90 * s), (int)(20 * s));
+        addTabButton("Visuals", Tab.VISUALS, x + 5, y + (int)(90 * s), (int)(90 * s), (int)(20 * s));
+        addTabButton("Targets", Tab.TARGETS, x + 5, y + (int)(115 * s), (int)(90 * s), (int)(20 * s));
+        addTabButton("Misc", Tab.MISC, x + 5, y + (int)(140 * s), (int)(90 * s), (int)(20 * s));
+        addTabButton("Settings", Tab.SETTINGS, x + 5, y + (int)(235 * s), (int)(90 * s), (int)(20 * s));
 
-        this.addDrawableChild(new RoundedButton(x + 420, y + 10, 20, 20, Text.literal("§cX"), b -> this.close()));
+        this.addDrawableChild(new RoundedButton(x + (int)(420 * s), y + (int)(10 * s), (int)(20 * s), (int)(20 * s), Text.literal("§cX"), b -> this.close()));
+
+        int btnX = x + (int)(120 * s);
+        int btnW = (int)(150 * s);
+        int btnH = (int)(20 * s);
 
         if (currentTab == Tab.COMBAT) {
-            this.addDrawableChild(new RoundedButton(x + 120, y + 60, 150, 20, Text.literal(AutoRunMod.isKillAuraEnabled ? "§aKillAura: ON" : "§cKillAura: OFF"), b -> {
+            this.addDrawableChild(new RoundedButton(btnX, y + (int)(60 * s), btnW, btnH, Text.literal(AutoRunMod.isKillAuraEnabled ? "§aKillAura: ON" : "§cKillAura: OFF"), b -> {
                 AutoRunMod.isKillAuraEnabled = !AutoRunMod.isKillAuraEnabled; b.setMessage(Text.literal(AutoRunMod.isKillAuraEnabled ? "§aKillAura: ON" : "§cKillAura: OFF"));
             }));
-            this.addDrawableChild(new RoundedButton(x + 120, y + 90, 150, 20, Text.literal(AutoRunMod.isAutoTotemEnabled ? "§aAutoTotem: ON" : "§cAutoTotem: OFF"), b -> {
+            this.addDrawableChild(new RoundedButton(btnX, y + (int)(90 * s), btnW, btnH, Text.literal(AutoRunMod.isAutoTotemEnabled ? "§aAutoTotem: ON" : "§cAutoTotem: OFF"), b -> {
                 AutoRunMod.isAutoTotemEnabled = !AutoRunMod.isAutoTotemEnabled; b.setMessage(Text.literal(AutoRunMod.isAutoTotemEnabled ? "§aAutoTotem: ON" : "§cAutoTotem: OFF"));
             }));
         } 
         else if (currentTab == Tab.SETTINGS) {
-            // Кнопки переключения под-вкладок
-            this.addDrawableChild(new RoundedButton(x + 120, y + 45, 40, 15, Text.literal("1"), b -> { currentSub = SettingsSub.MAIN; this.clearAndInit(); }));
-            this.addDrawableChild(new RoundedButton(x + 165, y + 45, 40, 15, Text.literal("2"), b -> { currentSub = SettingsSub.COLORS; this.clearAndInit(); }));
-            this.addDrawableChild(new RoundedButton(x + 210, y + 45, 40, 15, Text.literal("3"), b -> { currentSub = SettingsSub.HAT; this.clearAndInit(); }));
-            this.addDrawableChild(new RoundedButton(x + 255, y + 45, 40, 15, Text.literal("4"), b -> { currentSub = SettingsSub.KILLAURA; this.clearAndInit(); }));
+            // Под-вкладки (1,2,3,4)
+            this.addDrawableChild(new RoundedButton(btnX, y + (int)(45 * s), (int)(30 * s), (int)(15 * s), Text.literal("1"), b -> { currentSub = SettingsSub.MAIN; this.clearAndInit(); }));
+            this.addDrawableChild(new RoundedButton(btnX + (int)(35 * s), y + (int)(45 * s), (int)(30 * s), (int)(15 * s), Text.literal("2"), b -> { currentSub = SettingsSub.COLORS; this.clearAndInit(); }));
+            this.addDrawableChild(new RoundedButton(btnX + (int)(70 * s), y + (int)(45 * s), (int)(30 * s), (int)(15 * s), Text.literal("3"), b -> { currentSub = SettingsSub.HAT; this.clearAndInit(); }));
+            this.addDrawableChild(new RoundedButton(btnX + (int)(105 * s), y + (int)(45 * s), (int)(30 * s), (int)(15 * s), Text.literal("4"), b -> { currentSub = SettingsSub.KILLAURA; this.clearAndInit(); }));
 
             if (currentSub == SettingsSub.MAIN) {
-                this.addDrawableChild(new SliderWidget(x + 120, y + 70, 200, 20, Text.literal("Totem HP: " + (int)AutoRunMod.totemHp), AutoRunMod.totemHp / 20.0) {
+                this.addDrawableChild(new SliderWidget(btnX, y + (int)(70 * s), btnW, btnH, Text.literal("Totem HP: " + (int)AutoRunMod.totemHp), AutoRunMod.totemHp / 20.0) {
                     @Override protected void updateMessage() { AutoRunMod.totemHp = (float)(this.value * 20.0); this.setMessage(Text.literal("Totem HP: " + (int)AutoRunMod.totemHp)); }
                     @Override protected void applyValue() {}
                 });
-                this.addDrawableChild(new SliderWidget(x + 120, y + 100, 200, 20, Text.literal("Jump Circle Size: " + String.format("%.1f", AutoRunMod.jumpCircleSize)), AutoRunMod.jumpCircleSize / 5.0) {
-                    @Override protected void updateMessage() { AutoRunMod.jumpCircleSize = (float)(this.value * 5.0); this.setMessage(Text.literal("Jump Circle Size: " + String.format("%.1f", AutoRunMod.jumpCircleSize))); }
+                this.addDrawableChild(new SliderWidget(btnX, y + (int)(100 * s), btnW, btnH, Text.literal("Jump Circle: " + String.format("%.1f", AutoRunMod.jumpCircleSize)), AutoRunMod.jumpCircleSize / 5.0) {
+                    @Override protected void updateMessage() { AutoRunMod.jumpCircleSize = (float)(this.value * 5.0); this.setMessage(Text.literal("Jump Circle: " + String.format("%.1f", AutoRunMod.jumpCircleSize))); }
                     @Override protected void applyValue() {}
                 });
             } else if (currentSub == SettingsSub.COLORS) {
-                this.addDrawableChild(new SliderWidget(x + 120, y + 70, 200, 20, Text.literal("Menu Opacity: " + (int)(AutoRunMod.menuOpacity * 100) + "%"), AutoRunMod.menuOpacity) {
-                    @Override protected void updateMessage() { AutoRunMod.menuOpacity = (float)this.value; this.setMessage(Text.literal("Menu Opacity: " + (int)(AutoRunMod.menuOpacity * 100) + "%")); }
+                this.addDrawableChild(new SliderWidget(btnX, y + (int)(70 * s), btnW, btnH, Text.literal("Opacity: " + (int)(AutoRunMod.menuOpacity * 100) + "%"), AutoRunMod.menuOpacity) {
+                    @Override protected void updateMessage() { AutoRunMod.menuOpacity = (float)this.value; this.setMessage(Text.literal("Opacity: " + (int)(AutoRunMod.menuOpacity * 100) + "%")); }
                     @Override protected void applyValue() {}
                 });
-                this.addDrawableChild(new RoundedButton(x + 120, y + 100, 200, 20, Text.literal("Set Color"), b -> { AutoRunMod.menuRed = 1.0f; AutoRunMod.menuGreen = 0.0f; AutoRunMod.menuBlue = 0.5f; }));
+                this.addDrawableChild(new RoundedButton(btnX, y + (int)(100 * s), btnW, btnH, Text.literal("Set Color"), b -> { this.showColorPicker = !this.showColorPicker; }));
             } else if (currentSub == SettingsSub.HAT) {
-                this.addDrawableChild(new SliderWidget(x + 120, y + 70, 200, 20, Text.literal("Hat Scale: " + String.format("%.1f", AutoRunMod.hatScale)), AutoRunMod.hatScale / 2.0) {
-                    @Override protected void updateMessage() { AutoRunMod.hatScale = (float)(this.value * 2.0); this.setMessage(Text.literal("Hat Scale: " + String.format("%.1f", AutoRunMod.hatScale))); }
+                this.addDrawableChild(new SliderWidget(btnX, y + (int)(70 * s), btnW, btnH, Text.literal("Scale: " + String.format("%.1f", AutoRunMod.hatScale)), AutoRunMod.hatScale / 2.0) {
+                    @Override protected void updateMessage() { AutoRunMod.hatScale = (float)(this.value * 2.0); this.setMessage(Text.literal("Scale: " + String.format("%.1f", AutoRunMod.hatScale))); }
                     @Override protected void applyValue() {}
                 });
-                this.addDrawableChild(new SliderWidget(x + 120, y + 100, 200, 20, Text.literal("Hat Droop: " + String.format("%.1f", AutoRunMod.hatDroop)), AutoRunMod.hatDroop) {
-                    @Override protected void updateMessage() { AutoRunMod.hatDroop = (float)this.value; this.setMessage(Text.literal("Hat Droop: " + String.format("%.1f", AutoRunMod.hatDroop))); }
+                this.addDrawableChild(new SliderWidget(btnX, y + (int)(100 * s), btnW, btnH, Text.literal("Droop: " + String.format("%.1f", AutoRunMod.hatDroop)), AutoRunMod.hatDroop) {
+                    @Override protected void updateMessage() { AutoRunMod.hatDroop = (float)this.value; this.setMessage(Text.literal("Droop: " + String.format("%.1f", AutoRunMod.hatDroop))); }
                     @Override protected void applyValue() {}
                 });
             } else if (currentSub == SettingsSub.KILLAURA) {
-                this.addDrawableChild(new SliderWidget(x + 120, y + 70, 200, 20, Text.literal("Range: " + String.format("%.1f", AutoRunMod.killAuraRange)), AutoRunMod.killAuraRange / 6.0) {
+                this.addDrawableChild(new SliderWidget(btnX, y + (int)(70 * s), btnW, btnH, Text.literal("Range: " + String.format("%.1f", AutoRunMod.killAuraRange)), AutoRunMod.killAuraRange / 6.0) {
                     @Override protected void updateMessage() { AutoRunMod.killAuraRange = (float)(this.value * 6.0); this.setMessage(Text.literal("Range: " + String.format("%.1f", AutoRunMod.killAuraRange))); }
                     @Override protected void applyValue() {}
                 });
-                this.addDrawableChild(new SliderWidget(x + 120, y + 100, 200, 20, Text.literal("CPS: " + AutoRunMod.killAuraCPS), AutoRunMod.killAuraCPS / 20.0) {
+                this.addDrawableChild(new SliderWidget(btnX, y + (int)(100 * s), btnW, btnH, Text.literal("CPS: " + AutoRunMod.killAuraCPS), AutoRunMod.killAuraCPS / 20.0) {
                     @Override protected void updateMessage() { AutoRunMod.killAuraCPS = (int)(this.value * 20.0); this.setMessage(Text.literal("CPS: " + AutoRunMod.killAuraCPS)); }
                     @Override protected void applyValue() {}
                 });
             }
         }
-        // ... (Остальные вкладки: Visuals, Targets, Misc добавь по аналогии из прошлых кодов)
+        // ... (Остальные вкладки: Visuals, Targets, Misc, Movement - добавь сюда кнопки по аналогии, используя btnX и btnW)
     }
 
-    private void addTabButton(String name, Tab tab, int x, int y) {
-        this.addDrawableChild(new RoundedButton(x, y, 90, 20, Text.literal(name), b -> { this.currentTab = tab; this.currentSub = SettingsSub.MAIN; this.clearAndInit(); }));
+    private void addTabButton(String name, Tab tab, int x, int y, int w, int h) {
+        this.addDrawableChild(new RoundedButton(x, y, w, h, Text.literal(name), b -> { this.currentTab = tab; this.currentSub = SettingsSub.MAIN; this.clearAndInit(); }));
     }
 
     @Override public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {}
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, this.width, this.height, 0x80000000);
-        int w = 450, h = 280;
+        float s = AutoRunMod.menuScale;
+        int w = (int)(450 * s);
+        int h = (int)(280 * s);
         int x = (this.width - w) / 2;
         int y = (this.height - h) / 2;
 
+        // Затемнение фона
+        context.fill(0, 0, this.width, this.height, 0x80000000);
+
+        // Цвет меню
         int r = (int)(AutoRunMod.menuRed * 255), g = (int)(AutoRunMod.menuGreen * 255), b = (int)(AutoRunMod.menuBlue * 255), a = (int)(AutoRunMod.menuOpacity * 255);
         int bgColor = (a << 24) | (r << 16) | (g << 8) | b;
 
         drawRoundedRect(context, x, y, w, h, bgColor);
-        drawRoundedRect(context, x, y, 100, h, 0xE50A0A0A);
+        drawRoundedRect(context, x, y, (int)(100 * s), h, 0xE50A0A0A);
 
-        context.drawTextWithShadow(this.textRenderer, Text.literal("§l§6Gravity"), x + 15, y + 15, 0xFFFFFFFF);
-        context.fill(x + 15, y + 30, x + 85, y + 31, 0xFF333333);
+        context.drawTextWithShadow(this.textRenderer, Text.literal("§l§6Gravity"), x + (int)(15 * s), y + (int)(15 * s), 0xFFFFFFFF);
+        context.fill(x + (int)(15 * s), y + (int)(30 * s), x + (int)(85 * s), y + (int)(31 * s), 0xFF333333);
 
         String title = switch (currentTab) {
             case COMBAT -> "Combat"; case MOVEMENT -> "Movement"; case VISUALS -> "Visuals"; case TARGETS -> "Targets"; case MISC -> "Misc"; case SETTINGS -> "Settings";
         };
-        context.drawTextWithShadow(this.textRenderer, Text.literal(title), x + 120, y + 25, 0xFFFFFFFF);
-        context.fill(x + 120, y + 40, x + w - 20, y + 41, 0xFF333333);
+        context.drawTextWithShadow(this.textRenderer, Text.literal(title), x + (int)(120 * s), y + (int)(25 * s), 0xFFFFFFFF);
+        context.fill(x + (int)(120 * s), y + (int)(40 * s), x + w - (int)(20 * s), y + (int)(41 * s), 0xFF333333);
 
+        // Отрисовка палитры (если открыта)
+        if (showColorPicker) {
+            int px = x + (int)(120 * s);
+            int py = y + (int)(130 * s);
+            int pw = (int)(200 * s);
+            int ph = (int)(90 * s);
+
+            drawRoundedRect(context, px, py, pw, ph, 0xFF151515);
+            context.drawTextWithShadow(this.textRenderer, Text.literal("Выберите цвет:"), px + 10, py + 10, 0xFFFFFFFF);
+            
+            // Квадратики цветов (безопасные цвета)
+            context.fill(px + 10, py + 30, px + 30, py + 50, 0xFF151515); // Темный (по умолчанию)
+            context.fill(px + 40, py + 30, px + 60, py + 50, 0xFF8800FF); // Фиолетовый
+            context.fill(px + 70, py + 30, px + 90, py + 50, 0xFF0000FF); // Синий
+            context.fill(px + 100, py + 30, px + 120, py + 50, 0xFFFF0000); // Красный
+            context.fill(px + 130, py + 30, px + 150, py + 50, 0xFF00FF00); // Зеленый
+            context.fill(px + 160, py + 30, px + 180, py + 50, 0xFFFFFFFF); // Белый
+        }
         super.render(context, mouseX, mouseY, delta);
     }
 
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (showColorPicker && button == 0) {
+            float s = AutoRunMod.menuScale;
+            int x = (this.width - (int)(450 * s)) / 2;
+            int y = (this.height - (int)(280 * s)) / 2;
+            int px = x + (int)(120 * s);
+            int py = y + (int)(130 * s);
+
+            // Проверка кликов по цветам (с учетом масштаба)
+            if (mouseX >= px + 10 && mouseX <= px + 30 && mouseY >= py + 30 && mouseY <= py + 50) { AutoRunMod.menuRed = 0.1f; AutoRunMod.menuGreen = 0.1f; AutoRunMod.menuBlue = 0.15f; showColorPicker = false; return true; }
+            if (mouseX >= px + 40 && mouseX <= px + 60 && mouseY >= py + 30 && mouseY <= py + 50) { AutoRunMod.menuRed = 0.53f; AutoRunMod.menuGreen = 0.0f; AutoRunMod.menuBlue = 1.0f; showColorPicker = false; return true; }
+            if (mouseX >= px + 70 && mouseX <= px + 90 && mouseY >= py + 30 && mouseY <= py + 50) { AutoRunMod.menuRed = 0.0f; AutoRunMod.menuGreen = 0.0f; AutoRunMod.menuBlue = 1.0f; showColorPicker = false; return true; }
+            if (mouseX >= px + 100 && mouseX <= px + 120 && mouseY >= py + 30 && mouseY <= py + 50) { AutoRunMod.menuRed = 1.0f; AutoRunMod.menuGreen = 0.0f; AutoRunMod.menuBlue = 0.0f; showColorPicker = false; return true; }
+            if (mouseX >= px + 130 && mouseX <= px + 150 && mouseY >= py + 30 && mouseY <= py + 50) { AutoRunMod.menuRed = 0.0f; AutoRunMod.menuGreen = 1.0f; AutoRunMod.menuBlue = 0.0f; showColorPicker = false; return true; }
+            if (mouseX >= px + 160 && mouseX <= px + 180 && mouseY >= py + 30 && mouseY <= py + 50) { AutoRunMod.menuRed = 1.0f; AutoRunMod.menuGreen = 1.0f; AutoRunMod.menuBlue = 1.0f; showColorPicker = false; return true; }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
     @Override public boolean shouldPause() { return false; }
-                                                                                                          }
+                      }
