@@ -7,7 +7,6 @@ import net.minecraft.client.render.*;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
@@ -26,7 +25,6 @@ public class CosmeticRenderer {
             try {
                 RenderSystem.enableBlend();
                 RenderSystem.defaultBlendFunc();
-                // Используем TRIANGLE_FAN для гладкого конуса без дырок
                 VertexConsumer consumer = immediate.getBuffer(RenderLayer.getEntityTranslucent(Identifier.of("minecraft", "textures/block/purple_concrete.png")));
                 
                 matrices.push();
@@ -37,23 +35,20 @@ public class CosmeticRenderer {
                     Vec3d pos = player.getLerpedPos(tickDelta);
                     
                     matrices.push();
-                    matrices.translate(pos.x + AutoRunMod.hatX, pos.y + player.getHeight() + 0.1 + AutoRunMod.hatY, pos.z + AutoRunMod.hatZ);
+                    // Позиция шляпы ровно над головой
+                    matrices.translate(pos.x, pos.y + player.getHeight() + 0.2 + AutoRunMod.hatY, pos.z);
                     
-                    float scaleX = AutoRunMod.hatScale + AutoRunMod.hatDroop;
-                    float scaleY = AutoRunMod.hatScale - AutoRunMod.hatDroop;
-                    float scaleZ = AutoRunMod.hatScale + AutoRunMod.hatDroop;
-                    matrices.scale(scaleX, scaleY, scaleZ);
+                    // Масштаб
+                    matrices.scale(AutoRunMod.hatScale, AutoRunMod.hatScale, AutoRunMod.hatScale);
                     
-                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getYaw(tickDelta)));
                     Matrix4f matrix = matrices.peek().getPositionMatrix();
                     
-                    int r = 160, g = 32, b = 240, a = 150;
+                    int r = 160, g = 32, b = 240, a = 180; // Фиолетовый
                     float radius = 0.5f;
-                    float height = 1.0f;
-                    int segments = 32;
+                    float height = 0.8f;
+                    int segments = 16;
                     
-                    // Рисуем конус как единую фигуру (TRIANGLE_FAN)
-                    // Центральная вершина (верхушка)
+                    // Верхушка (0, height, 0)
                     consumer.vertex(matrix, 0, height, 0).color(r, g, b, a).texture(0.5f, 0).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
                     
                     // Основание
@@ -71,11 +66,10 @@ public class CosmeticRenderer {
                 // Игнорируем
             } finally {
                 matrices.pop();
-                // ГЛАВНЫЙ ФИКС ЧЕРНЫХ ТЕКСТУР: возвращаем все состояния
                 RenderSystem.disableBlend();
                 RenderSystem.depthMask(true);
                 RenderSystem.enableDepthTest();
             }
         });
     }
-                            }
+}
