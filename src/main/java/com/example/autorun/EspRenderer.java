@@ -94,4 +94,4 @@ public class EspRenderer implements HudRenderCallback {
             if (e2 < dx) { err += dx; y1 += sy; }
         }
     }
-            }
+}
