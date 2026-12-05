@@ -23,7 +23,7 @@ public class KillAura {
         return target;
     }
 
-    public static void attack(MinecraftClient mc, Entity target, boolean silent) {
+    public static void attack(MinecraftClient mc, Entity target) {
         if (mc.player == null || mc.interactionManager == null) return;
 
         double dx = target.getX() - mc.player.getX();
@@ -34,30 +34,22 @@ public class KillAura {
         float targetYaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0F);
         float targetPitch = (float) (-Math.toDegrees(Math.atan2(dy, dist)));
 
-        if (silent) {
-            mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(targetYaw, targetPitch, mc.player.isOnGround()));
-            
-            // Плавный поворот головы с ограничением скорости
-            float yawDiff = MathHelper.wrapDegrees(targetYaw - mc.player.getHeadYaw());
-            float pitchDiff = MathHelper.wrapDegrees(targetPitch - mc.player.getPitch());
-            
-            // Ограничение: 12 градусов за тик
-            float maxYawChange = 12.0f;
-            float maxPitchChange = 8.0f;
-            
-            if (yawDiff > maxYawChange) yawDiff = maxYawChange;
-            if (yawDiff < -maxYawChange) yawDiff = -maxYawChange;
-            if (pitchDiff > maxPitchChange) pitchDiff = maxPitchChange;
-            if (pitchDiff < -maxPitchChange) pitchDiff = -maxPitchChange;
-            
-            mc.player.setHeadYaw(mc.player.getHeadYaw() + yawDiff);
-            mc.player.setPitch(mc.player.getPitch() + pitchDiff);
-        } else {
-            mc.player.setYaw(targetYaw);
-            mc.player.setPitch(targetPitch);
-            mc.player.setHeadYaw(targetYaw);
-        }
+        // 1. Отправляем пакет на сервер (Silent Aim)
+        mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(targetYaw, targetPitch, mc.player.isOnGround()));
+
+        // 2. Плавно поворачиваем голову для отображения (3-е лицо)
+        // Ограничиваем скорость поворота, чтобы не было тряски
+        float maxRotationSpeed = 15.0f; // градусов за тик
+        float yawDiff = MathHelper.wrapDegrees(targetYaw - mc.player.getHeadYaw());
+        float pitchDiff = MathHelper.wrapDegrees(targetPitch - mc.player.getPitch());
         
+        if (Math.abs(yawDiff) > maxRotationSpeed) yawDiff = Math.signum(yawDiff) * maxRotationSpeed;
+        if (Math.abs(pitchDiff) > maxRotationSpeed) pitchDiff = Math.signum(pitchDiff) * maxRotationSpeed;
+
+        mc.player.setHeadYaw(mc.player.getHeadYaw() + yawDiff);
+        mc.player.setPitch(mc.player.getPitch() + pitchDiff);
+        
+        // 3. Атакуем
         mc.interactionManager.attackEntity(mc.player, target);
         mc.player.swingHand(Hand.MAIN_HAND);
     }
