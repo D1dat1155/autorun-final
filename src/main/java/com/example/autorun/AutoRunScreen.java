@@ -53,6 +53,7 @@ public class AutoRunScreen extends Screen {
         int x = (this.width - w) / 2;
         int y = (this.height - h) / 2;
 
+        // Вкладки слева
         addTabButton("Combat", Tab.COMBAT, x + 5, y + (int)(40 * s), (int)(90 * s), (int)(20 * s));
         addTabButton("Movement", Tab.MOVEMENT, x + 5, y + (int)(65 * s), (int)(90 * s), (int)(20 * s));
         addTabButton("Visuals", Tab.VISUALS, x + 5, y + (int)(90 * s), (int)(90 * s), (int)(20 * s));
@@ -60,6 +61,7 @@ public class AutoRunScreen extends Screen {
         addTabButton("Misc", Tab.MISC, x + 5, y + (int)(140 * s), (int)(90 * s), (int)(20 * s));
         addTabButton("Settings", Tab.SETTINGS, x + 5, y + (int)(235 * s), (int)(90 * s), (int)(20 * s));
 
+        // Кнопка закрытия
         this.addDrawableChild(new RoundedButton(x + (int)(420 * s), y + (int)(10 * s), (int)(20 * s), (int)(20 * s), Text.literal("§cX"), b -> this.close()));
 
         int btnX = x + (int)(120 * s);
@@ -67,6 +69,7 @@ public class AutoRunScreen extends Screen {
         int btnH = (int)(20 * s);
         int step = (int)(25 * s); 
 
+        // --- ВКЛАДКА COMBAT ---
         if (currentTab == Tab.COMBAT) {
             this.addDrawableChild(new RoundedButton(btnX, y + (int)(60 * s), btnW, btnH, Text.literal(AutoRunMod.isAimBotEnabled ? "§aAimBot: ON" : "§cAimBot: OFF"), b -> {
                 AutoRunMod.isAimBotEnabled = !AutoRunMod.isAimBotEnabled; b.setMessage(Text.literal(AutoRunMod.isAimBotEnabled ? "§aAimBot: ON" : "§cAimBot: OFF"));
@@ -81,6 +84,7 @@ public class AutoRunScreen extends Screen {
                 AutoRunMod.isSprintEnabled = !AutoRunMod.isSprintEnabled; b.setMessage(Text.literal(AutoRunMod.isSprintEnabled ? "§aSprint: ON" : "§cSprint: OFF"));
             }));
         } 
+        // --- ВКЛАДКА MOVEMENT ---
         else if (currentTab == Tab.MOVEMENT) {
             this.addDrawableChild(new RoundedButton(btnX, y + (int)(60 * s), btnW, btnH, Text.literal(AutoRunMod.isFlyEnabled ? "§aFly: ON" : "§cFly: OFF"), b -> {
                 AutoRunMod.isFlyEnabled = !AutoRunMod.isFlyEnabled; b.setMessage(Text.literal(AutoRunMod.isFlyEnabled ? "§aFly: ON" : "§cFly: OFF"));
@@ -92,6 +96,7 @@ public class AutoRunScreen extends Screen {
                 AutoRunMod.isScaffoldEnabled = !AutoRunMod.isScaffoldEnabled; b.setMessage(Text.literal(AutoRunMod.isScaffoldEnabled ? "§aScaffold: ON" : "§cScaffold: OFF"));
             }));
         }
+        // --- ВКЛАДКА VISUALS ---
         else if (currentTab == Tab.VISUALS) {
             this.addDrawableChild(new RoundedButton(btnX, y + (int)(60 * s), btnW, btnH, Text.literal(AutoRunMod.isChinaHatEnabled ? "§aChina Hat: ON" : "§cChina Hat: OFF"), b -> {
                 AutoRunMod.isChinaHatEnabled = !AutoRunMod.isChinaHatEnabled; b.setMessage(Text.literal(AutoRunMod.isChinaHatEnabled ? "§aChina Hat: ON" : "§cChina Hat: OFF"));
@@ -121,20 +126,19 @@ public class AutoRunScreen extends Screen {
                 b.setMessage(Text.literal(newText));
             }));
         }
+        // --- ВКЛАДКА TARGETS ---
         else if (currentTab == Tab.TARGETS) {
             this.addDrawableChild(new RoundedButton(btnX, y + (int)(60 * s), btnW, btnH, Text.literal(AutoRunMod.isEspEnabled ? "§aESP: ON" : "§cESP: OFF"), b -> {
                 AutoRunMod.isEspEnabled = !AutoRunMod.isEspEnabled; b.setMessage(Text.literal(AutoRunMod.isEspEnabled ? "§aESP: ON" : "§cESP: OFF"));
             }));
-            this.addDrawableChild(new RoundedButton(btnX, y + (int)(60 * s) + step, btnW, btnH, Text.literal(AutoRunMod.espBox ? "§a3D Box: ON" : "§c3D Box: OFF"), b -> {
-                AutoRunMod.espBox = !AutoRunMod.espBox; b.setMessage(Text.literal(AutoRunMod.espBox ? "§a3D Box: ON" : "§c3D Box: OFF"));
+            this.addDrawableChild(new RoundedButton(btnX, y + (int)(60 * s) + step, btnW, btnH, Text.literal(AutoRunMod.espBox ? "§aBox: ON" : "§cBox: OFF"), b -> {
+                AutoRunMod.espBox = !AutoRunMod.espBox; b.setMessage(Text.literal(AutoRunMod.espBox ? "§aBox: ON" : "§cBox: OFF"));
             }));
             this.addDrawableChild(new RoundedButton(btnX, y + (int)(60 * s) + step * 2, btnW, btnH, Text.literal(AutoRunMod.espSkeleton ? "§aSkeleton: ON" : "§cSkeleton: OFF"), b -> {
                 AutoRunMod.espSkeleton = !AutoRunMod.espSkeleton; b.setMessage(Text.literal(AutoRunMod.espSkeleton ? "§aSkeleton: ON" : "§cSkeleton: OFF"));
             }));
-            this.addDrawableChild(new RoundedButton(btnX, y + (int)(60 * s) + step * 3, btnW, btnH, Text.literal(AutoRunMod.espTracer ? "§aTracer: ON" : "§cTracer: OFF"), b -> {
-                AutoRunMod.espTracer = !AutoRunMod.espTracer; b.setMessage(Text.literal(AutoRunMod.espTracer ? "§aTracer: ON" : "§cTracer: OFF"));
-            }));
         }
+        // --- ВКЛАДКА MISC ---
         else if (currentTab == Tab.MISC) {
             this.addDrawableChild(new RoundedButton(btnX, y + (int)(60 * s), btnW, btnH, Text.literal(AutoRunMod.isWatermarkEnabled ? "§aWatermark: ON" : "§cWatermark: OFF"), b -> {
                 AutoRunMod.isWatermarkEnabled = !AutoRunMod.isWatermarkEnabled; b.setMessage(Text.literal(AutoRunMod.isWatermarkEnabled ? "§aWatermark: ON" : "§cWatermark: OFF"));
@@ -146,7 +150,9 @@ public class AutoRunScreen extends Screen {
                 AutoRunMod.isJumpParticlesEnabled = !AutoRunMod.isJumpParticlesEnabled; b.setMessage(Text.literal(AutoRunMod.isJumpParticlesEnabled ? "§aJump Particles: ON" : "§cJump Particles: OFF"));
             }));
         }
+        // --- ВКЛАДКА SETTINGS ---
         else if (currentTab == Tab.SETTINGS) {
+            // Под-вкладки 1, 2, 3, 4
             this.addDrawableChild(new RoundedButton(btnX, y + (int)(45 * s), (int)(30 * s), (int)(15 * s), Text.literal("1"), b -> { currentSub = SettingsSub.MAIN; this.clearAndInit(); }));
             this.addDrawableChild(new RoundedButton(btnX + (int)(35 * s), y + (int)(45 * s), (int)(30 * s), (int)(15 * s), Text.literal("2"), b -> { currentSub = SettingsSub.COLORS; this.clearAndInit(); }));
             this.addDrawableChild(new RoundedButton(btnX + (int)(70 * s), y + (int)(45 * s), (int)(30 * s), (int)(15 * s), Text.literal("3"), b -> { currentSub = SettingsSub.HAT; this.clearAndInit(); }));
@@ -263,4 +269,4 @@ public class AutoRunScreen extends Screen {
     }
 
     @Override public boolean shouldPause() { return false; }
-                                                       }
+            }
