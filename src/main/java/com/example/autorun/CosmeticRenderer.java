@@ -23,8 +23,8 @@ public class CosmeticRenderer {
             VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
             
             try {
-                // Используем непрозрачный слой для заполнения пробелов
-                VertexConsumer consumer = immediate.getBuffer(RenderLayer.getEntitySolid(Identifier.of("minecraft", "textures/block/purple_concrete.png")));
+                RenderSystem.enableBlend(); // Включаем прозрачность
+                VertexConsumer consumer = immediate.getBuffer(RenderLayer.getEntityTranslucent(Identifier.of("minecraft", "textures/block/purple_concrete.png")));
                 matrices.push();
                 matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
 
@@ -43,10 +43,10 @@ public class CosmeticRenderer {
                     matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getYaw(tickDelta)));
                     Matrix4f matrix = matrices.peek().getPositionMatrix();
                     
-                    int r = 160, g = 32, b = 240, a = 255;
+                    int r = 160, g = 32, b = 240, a = 150;
                     float radius = 0.5f;
                     float height = 1.0f;
-                    int segments = 32; // Увеличили для гладкости
+                    int segments = 32; // 32 сегмента для гладкости
                     
                     for (int i = 0; i < segments; i++) {
                         float angle1 = (float)(i * 2 * Math.PI / segments);
@@ -67,6 +67,10 @@ public class CosmeticRenderer {
                 // Игнорируем
             } finally {
                 matrices.pop();
+                // ГЛАВНОЕ: возвращаем состояния, чтобы не было черных текстур
+                RenderSystem.disableBlend();
+                RenderSystem.depthMask(true);
+                RenderSystem.enableDepthTest();
             }
         });
     }
