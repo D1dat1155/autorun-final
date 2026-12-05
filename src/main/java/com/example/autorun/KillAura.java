@@ -4,7 +4,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Hand;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.util.math.MathHelper;
 
 public class KillAura {
@@ -34,26 +33,17 @@ public class KillAura {
         float targetYaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0F);
         float targetPitch = (float) (-Math.toDegrees(Math.atan2(dy, dist)));
 
-        // 1. Отправляем пакет на сервер (Silent Aim)
-        mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(targetYaw, targetPitch, mc.player.isOnGround()));
-
-        // 2. Плавно поворачиваем голову для отображения (3-е лицо)
-        // Обновляем prevYaw и prevPitch для правильной интерполяции
-        mc.player.prevYaw = mc.player.getYaw();
-        mc.player.prevPitch = mc.player.getPitch();
-        mc.player.prevHeadYaw = mc.player.getHeadYaw();
-        
-        float maxRotationSpeed = 20.0f; // градусов за тик
-        float yawDiff = MathHelper.wrapDegrees(targetYaw - mc.player.getHeadYaw());
+        // Просто поворачиваем камеру на цель (плавно)
+        float yawDiff = MathHelper.wrapDegrees(targetYaw - mc.player.getYaw());
         float pitchDiff = MathHelper.wrapDegrees(targetPitch - mc.player.getPitch());
         
-        if (Math.abs(yawDiff) > maxRotationSpeed) yawDiff = Math.signum(yawDiff) * maxRotationSpeed;
-        if (Math.abs(pitchDiff) > maxRotationSpeed) pitchDiff = Math.signum(pitchDiff) * maxRotationSpeed;
-
-        mc.player.setHeadYaw(mc.player.getHeadYaw() + yawDiff);
-        mc.player.setPitch(mc.player.getPitch() + pitchDiff);
+        // Ограничение скорости, чтобы не было тп
+        float speed = 0.5f; 
+        mc.player.setYaw(mc.player.getYaw() + yawDiff * speed);
+        mc.player.setPitch(mc.player.getPitch() + pitchDiff * speed);
+        mc.player.setHeadYaw(mc.player.getYaw()); // Голова смотрит туда же
         
-        // 3. Атакуем
+        // Бьем
         mc.interactionManager.attackEntity(mc.player, target);
         mc.player.swingHand(Hand.MAIN_HAND);
     }
