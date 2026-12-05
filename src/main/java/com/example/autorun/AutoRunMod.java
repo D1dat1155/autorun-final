@@ -20,6 +20,7 @@ public class AutoRunMod implements ClientModInitializer {
     public static boolean isJumpCirclesEnabled = false, isAirListEnabled = false;
     public static boolean isAimBotEnabled = false, isFreelookEnabled = false;
     public static boolean isScaffoldEnabled = false, isAutoTotemEnabled = false, isKillAuraEnabled = false;
+    public static boolean isMaceAuraEnabled = false; // НОВОЕ
 
     public static boolean isTargetHudEnabled = true; 
     public static boolean isJumpParticlesEnabled = false;
@@ -32,6 +33,7 @@ public class AutoRunMod implements ClientModInitializer {
     
     public static float killAuraRange = 3.0f;
     public static int killAuraCPS = 10;
+    public static float maceRange = 3.5f; // Радиус MaceAura
 
     public static int scaffoldCameraMode = 0; 
     public static LivingEntity targetEntity = null;
@@ -62,6 +64,7 @@ public class AutoRunMod implements ClientModInitializer {
             
             while (openGuiKey.wasPressed()) client.setScreen(new AutoRunScreen());
 
+            // Target HUD
             if (targetEntity != null) {
                 if (targetEntity.isDead() || targetEntity.getHealth() <= 0 || client.player.distanceTo(targetEntity) > 20) {
                     targetTimer--;
@@ -83,6 +86,7 @@ public class AutoRunMod implements ClientModInitializer {
                 }
             }
 
+            // Модули
             if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) client.player.setSprinting(true);
             if (isFlyEnabled) {
                 client.player.getAbilities().allowFlying = true;
@@ -116,18 +120,17 @@ public class AutoRunMod implements ClientModInitializer {
             if (isScaffoldEnabled) ScaffoldModule.tick(client);
             if (isAutoTotemEnabled) AutoTotem.tick(client);
             
-            // --- KILLAURA ---
-            if (isKillAuraEnabled) {
-                // 1. Плавно крутим голову (3-е лицо) КАЖДЫЙ ТИК
-                KillAura.tick(client); 
+            // MACE AURA
+            if (isMaceAuraEnabled) MaceAura.tick(client);
 
-                // 2. Бьем с задержкой (CPS)
+            // KILL AURA
+            if (isKillAuraEnabled) {
+                KillAura.tick(client); 
                 if (killAuraDelay > 0) {
                     killAuraDelay--;
                 } else {
                     Entity target = KillAura.getTarget(client, killAuraRange);
                     if (target != null) {
-                        // Вызываем attack, который делает Silent Aim
                         KillAura.attack(client, target); 
                         killAuraDelay = 20 / killAuraCPS; 
                     }
