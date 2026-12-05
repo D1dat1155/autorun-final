@@ -5,6 +5,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.util.math.MathHelper;
 
 public class KillAura {
     public static Entity getTarget(MinecraftClient mc, float range) {
@@ -22,7 +23,6 @@ public class KillAura {
         return target;
     }
 
-    // Возвращаем boolean silent
     public static void attack(MinecraftClient mc, Entity target, boolean silent) {
         if (mc.player == null || mc.interactionManager == null) return;
 
@@ -31,17 +31,20 @@ public class KillAura {
         double dz = target.getZ() - mc.player.getZ();
         double dist = Math.sqrt(dx*dx + dz*dz);
         
-        float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0F);
-        float pitch = (float) (-Math.toDegrees(Math.atan2(dy, dist)));
+        float targetYaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0F);
+        float targetPitch = (float) (-Math.toDegrees(Math.atan2(dy, dist)));
 
         if (silent) {
-            mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(yaw, pitch, mc.player.isOnGround()));
-            // Визуально голова смотрит (для 3-го лица)
-            mc.player.setHeadYaw(yaw);
+            // Пакет на сервер
+            mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(targetYaw, targetPitch, mc.player.isOnGround()));
+            
+            // Визуальный плавный поворот головы (для 3-го лица, без дерганий)
+            float yawDiff = MathHelper.wrapDegrees(targetYaw - mc.player.getHeadYaw());
+            mc.player.setHeadYaw(mc.player.getHeadYaw() + yawDiff * 0.5f);
         } else {
-            mc.player.setYaw(yaw);
-            mc.player.setPitch(pitch);
-            mc.player.setHeadYaw(yaw);
+            mc.player.setYaw(targetYaw);
+            mc.player.setPitch(targetPitch);
+            mc.player.setHeadYaw(targetYaw);
         }
         
         mc.interactionManager.attackEntity(mc.player, target);
