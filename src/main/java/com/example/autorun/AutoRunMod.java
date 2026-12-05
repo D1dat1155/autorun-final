@@ -15,7 +15,7 @@ import java.util.Random;
 public class AutoRunMod implements ClientModInitializer {
     
     public static boolean isWatermarkEnabled = true, isSprintEnabled = false, isFlyEnabled = false;
-    public static boolean isEspEnabled = false, espBox = true, espSkeleton = false, espTracer = false;
+    public static boolean isEspEnabled = false, espBox = true, espSkeleton = true, espTracer = false; // Включил скелет по умолчанию
     public static boolean isChinaHatEnabled = false, isParticlesEnabled = false, isTrailsEnabled = false;
     public static boolean isJumpCirclesEnabled = false, isAirListEnabled = false;
     public static boolean isAimBotEnabled = false, isFreelookEnabled = false;
@@ -26,9 +26,7 @@ public class AutoRunMod implements ClientModInitializer {
     public static float aimBotRange = 5.0f, aimBotSpeed = 0.5f;
     public static int swingMode = 0; 
 
-    // Шляпа: Droop - это расширение
     public static float hatScale = 1.0f, hatX = 0.0f, hatY = 0.0f, hatZ = 0.0f, hatDroop = 0.0f;
-    
     public static float totemHp = 3.0f; 
     public static float jumpCircleSize = 1.5f;
     
@@ -53,7 +51,7 @@ public class AutoRunMod implements ClientModInitializer {
         HudRenderCallback.EVENT.register(new Watermark());
         HudRenderCallback.EVENT.register(new AirListRenderer());
         HudRenderCallback.EVENT.register(new TargetHUD()); 
-        HudRenderCallback.EVENT.register(new EspRenderer()); 
+        HudRenderCallback.EVENT.register(new EspRenderer()); // Теперь ошибки не будет!
         CosmeticRenderer.register();
 
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
