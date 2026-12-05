@@ -12,8 +12,8 @@ public class AutoTotem {
 
         for (int i = 0; i < 36; i++) {
             if (mc.player.getInventory().getStack(i).getItem() == Items.TOTEM_OF_UNDYING) {
-                // Свапаем предмет в слот левой руки (40)
                 int slot = i < 9 ? i + 36 : i;
+                // Меняем предмет с левой рукой (слот 40)
                 mc.interactionManager.clickSlot(mc.player.currentScreenHandler.syncId, slot, 40, SlotActionType.SWAP, mc.player);
                 break;
             }
