@@ -20,7 +20,10 @@ public class AutoRunMod implements ClientModInitializer {
     public static boolean isJumpCirclesEnabled = false, isAirListEnabled = false;
     public static boolean isAimBotEnabled = false, isFreelookEnabled = false;
     public static boolean isScaffoldEnabled = false, isAutoTotemEnabled = false, isKillAuraEnabled = false;
-    public static boolean isMaceAuraEnabled = false; // НОВОЕ
+    
+    // --- ПЕРЕМЕННЫЕ ДЛЯ MACE AURA ---
+    public static boolean isMaceAuraEnabled = false;
+    public static float maceRange = 3.5f;
 
     public static boolean isTargetHudEnabled = true; 
     public static boolean isJumpParticlesEnabled = false;
@@ -33,7 +36,6 @@ public class AutoRunMod implements ClientModInitializer {
     
     public static float killAuraRange = 3.0f;
     public static int killAuraCPS = 10;
-    public static float maceRange = 3.5f; // Радиус MaceAura
 
     public static int scaffoldCameraMode = 0; 
     public static LivingEntity targetEntity = null;
@@ -64,7 +66,7 @@ public class AutoRunMod implements ClientModInitializer {
             
             while (openGuiKey.wasPressed()) client.setScreen(new AutoRunScreen());
 
-            // Target HUD
+            // Target HUD Logic
             if (targetEntity != null) {
                 if (targetEntity.isDead() || targetEntity.getHealth() <= 0 || client.player.distanceTo(targetEntity) > 20) {
                     targetTimer--;
@@ -86,7 +88,7 @@ public class AutoRunMod implements ClientModInitializer {
                 }
             }
 
-            // Модули
+            // Modules
             if (isSprintEnabled && client.options.forwardKey.isPressed() && !client.player.isSneaking()) client.player.setSprinting(true);
             if (isFlyEnabled) {
                 client.player.getAbilities().allowFlying = true;
@@ -120,10 +122,10 @@ public class AutoRunMod implements ClientModInitializer {
             if (isScaffoldEnabled) ScaffoldModule.tick(client);
             if (isAutoTotemEnabled) AutoTotem.tick(client);
             
-            // MACE AURA
+            // --- ВЫЗОВ MACE AURA ---
             if (isMaceAuraEnabled) MaceAura.tick(client);
 
-            // KILL AURA
+            // --- ВЫЗОВ KILL AURA ---
             if (isKillAuraEnabled) {
                 KillAura.tick(client); 
                 if (killAuraDelay > 0) {
