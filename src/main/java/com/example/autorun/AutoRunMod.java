@@ -26,7 +26,9 @@ public class AutoRunMod implements ClientModInitializer {
     public static float aimBotRange = 5.0f, aimBotSpeed = 0.5f;
     public static int swingMode = 0; 
 
+    // Шляпа: Droop - это расширение
     public static float hatScale = 1.0f, hatX = 0.0f, hatY = 0.0f, hatZ = 0.0f, hatDroop = 0.0f;
+    
     public static float totemHp = 3.0f; 
     public static float jumpCircleSize = 1.5f;
     
@@ -123,7 +125,6 @@ public class AutoRunMod implements ClientModInitializer {
                 } else {
                     Entity target = KillAura.getTarget(client, killAuraRange);
                     if (target != null) {
-                        // ИСПРАВЛЕНО: добавлен 3-й аргумент killAuraSilent
                         KillAura.attack(client, target, killAuraSilent); 
                         killAuraDelay = 20 / killAuraCPS; 
                     }
