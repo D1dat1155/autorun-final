@@ -14,7 +14,7 @@ import java.util.Random;
 
 public class AutoRunMod implements ClientModInitializer {
     
-    // --- МОДУЛИ ---
+    // Модули
     public static boolean isWatermarkEnabled = true, isSprintEnabled = false, isFlyEnabled = false;
     public static boolean isEspEnabled = false, espBox = true, espSkeleton = false, espTracer = false;
     public static boolean isChinaHatEnabled = false, isParticlesEnabled = false, isTrailsEnabled = false;
@@ -22,13 +22,12 @@ public class AutoRunMod implements ClientModInitializer {
     public static boolean isAimBotEnabled = false, isXRayEnabled = false, isFreelookEnabled = false;
     public static boolean isScaffoldEnabled = false, isAutoTotemEnabled = false, isKillAuraEnabled = false;
 
-    // --- ВОЗВРАЩЕННЫЕ ПЕРЕМЕННЫЕ (ИЗ-ЗА КОТОРЫХ БЫЛИ ОШИБКИ) ---
     public static boolean isTargetHudEnabled = true; 
     public static boolean isJumpParticlesEnabled = false;
     public static float aimBotRange = 5.0f, aimBotSpeed = 0.5f;
     public static int swingMode = 0; 
 
-    // --- НАСТРОЙКИ ---
+    // Настройки
     public static float hatScale = 1.0f, hatX = 0.0f, hatY = 0.0f, hatZ = 0.0f, hatDroop = 0.0f;
     public static float totemHp = 3.0f; 
     public static float jumpCircleSize = 1.5f;
@@ -43,7 +42,9 @@ public class AutoRunMod implements ClientModInitializer {
     public static int targetTimer = 0; 
     public static int hudX = 100, hudY = 100;
     
-    public static float menuRed = 0.53f, menuGreen = 0.0f, menuBlue = 1.0f, menuOpacity = 0.6f; 
+    // Цвет по умолчанию (Темно-серый/Фиолетовый, не розовый)
+    public static float menuRed = 0.1f, menuGreen = 0.1f, menuBlue = 0.15f, menuOpacity = 0.85f; 
+    public static float menuScale = 0.8f; // Масштаб меню (для телефонов)
     
     private static KeyBinding openGuiKey;
     private static final Random random = new Random();
@@ -116,13 +117,6 @@ public class AutoRunMod implements ClientModInitializer {
                     double x = Math.cos(angle) * jumpCircleSize;
                     double z = Math.sin(angle) * jumpCircleSize;
                     client.world.addParticle(net.minecraft.particle.ParticleTypes.END_ROD, client.player.getX() + x, client.player.getY(), client.player.getZ() + z, 0, 0, 0);
-                }
-            }
-            if (isJumpParticlesEnabled && client.player.isOnGround() && client.options.jumpKey.isPressed()) {
-                for (int i = 0; i < 10; i++) {
-                    client.world.addParticle(net.minecraft.particle.ParticleTypes.TOTEM_OF_UNDYING,
-                        client.player.getX(), client.player.getY(), client.player.getZ(),
-                        (random.nextDouble() - 0.5) * 0.5, random.nextDouble() * 0.5, (random.nextDouble() - 0.5) * 0.5);
                 }
             }
 
