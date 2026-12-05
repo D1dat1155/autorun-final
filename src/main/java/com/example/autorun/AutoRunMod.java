@@ -15,7 +15,7 @@ import java.util.Random;
 public class AutoRunMod implements ClientModInitializer {
     
     public static boolean isWatermarkEnabled = true, isSprintEnabled = false, isFlyEnabled = false;
-    public static boolean isEspEnabled = false, espBox = true, espSkeleton = true, espTracer = false; // Включил скелет по умолчанию
+    public static boolean isEspEnabled = false, espBox = true, espSkeleton = true, espTracer = false;
     public static boolean isChinaHatEnabled = false, isParticlesEnabled = false, isTrailsEnabled = false;
     public static boolean isJumpCirclesEnabled = false, isAirListEnabled = false;
     public static boolean isAimBotEnabled = false, isFreelookEnabled = false;
@@ -51,7 +51,7 @@ public class AutoRunMod implements ClientModInitializer {
         HudRenderCallback.EVENT.register(new Watermark());
         HudRenderCallback.EVENT.register(new AirListRenderer());
         HudRenderCallback.EVENT.register(new TargetHUD()); 
-        HudRenderCallback.EVENT.register(new EspRenderer()); // Теперь ошибки не будет!
+        HudRenderCallback.EVENT.register(new EspRenderer()); 
         CosmeticRenderer.register();
 
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
