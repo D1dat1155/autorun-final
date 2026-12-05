@@ -14,7 +14,6 @@ import java.util.Random;
 
 public class AutoRunMod implements ClientModInitializer {
     
-    // X-Ray УДАЛЕН
     public static boolean isWatermarkEnabled = true, isSprintEnabled = false, isFlyEnabled = false;
     public static boolean isEspEnabled = false, espBox = true, espSkeleton = false, espTracer = false;
     public static boolean isChinaHatEnabled = false, isParticlesEnabled = false, isTrailsEnabled = false;
@@ -124,7 +123,7 @@ public class AutoRunMod implements ClientModInitializer {
                 } else {
                     Entity target = KillAura.getTarget(client, killAuraRange);
                     if (target != null) {
-                        // ИСПРАВЛЕНО: передаем 3-й аргумент (silent)
+                        // ИСПРАВЛЕНО: добавлен 3-й аргумент killAuraSilent
                         KillAura.attack(client, target, killAuraSilent); 
                         killAuraDelay = 20 / killAuraCPS; 
                     }
