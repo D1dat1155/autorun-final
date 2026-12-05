@@ -14,7 +14,7 @@ import java.util.Random;
 
 public class AutoRunMod implements ClientModInitializer {
     
-    // Модули
+    // --- МОДУЛИ ---
     public static boolean isWatermarkEnabled = true, isSprintEnabled = false, isFlyEnabled = false;
     public static boolean isEspEnabled = false, espBox = true, espSkeleton = false, espTracer = false;
     public static boolean isChinaHatEnabled = false, isParticlesEnabled = false, isTrailsEnabled = false;
@@ -22,17 +22,25 @@ public class AutoRunMod implements ClientModInitializer {
     public static boolean isAimBotEnabled = false, isXRayEnabled = false, isFreelookEnabled = false;
     public static boolean isScaffoldEnabled = false, isAutoTotemEnabled = false, isKillAuraEnabled = false;
 
-    // Настройки
+    // --- ВОЗВРАЩЕННЫЕ ПЕРЕМЕННЫЕ (ИЗ-ЗА КОТОРЫХ БЫЛИ ОШИБКИ) ---
+    public static boolean isTargetHudEnabled = true; 
+    public static boolean isJumpParticlesEnabled = false;
+    public static float aimBotRange = 5.0f, aimBotSpeed = 0.5f;
+    public static int swingMode = 0; 
+
+    // --- НАСТРОЙКИ ---
     public static float hatScale = 1.0f, hatX = 0.0f, hatY = 0.0f, hatZ = 0.0f, hatDroop = 0.0f;
     public static float totemHp = 3.0f; 
     public static float jumpCircleSize = 1.5f;
+    
+    // KillAura
     public static float killAuraRange = 3.0f;
     public static int killAuraCPS = 10;
     public static boolean killAuraSilent = true;
 
     public static int scaffoldCameraMode = 0; 
     public static LivingEntity targetEntity = null;
-    public static int targetTimer = 0; // Таймер для HUD
+    public static int targetTimer = 0; 
     public static int hudX = 100, hudY = 100;
     
     public static float menuRed = 0.53f, menuGreen = 0.0f, menuBlue = 1.0f, menuOpacity = 0.6f; 
@@ -46,7 +54,7 @@ public class AutoRunMod implements ClientModInitializer {
         HudRenderCallback.EVENT.register(new Watermark());
         HudRenderCallback.EVENT.register(new AirListRenderer());
         HudRenderCallback.EVENT.register(new TargetHUD()); 
-        HudRenderCallback.EVENT.register(new EspRenderer()); // ESP теперь 2D в HUD
+        HudRenderCallback.EVENT.register(new EspRenderer()); 
         CosmeticRenderer.register();
 
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -63,14 +71,14 @@ public class AutoRunMod implements ClientModInitializer {
                 if (targetEntity.isDead() || targetEntity.getHealth() <= 0 || client.player.distanceTo(targetEntity) > 20) {
                     targetTimer--;
                 } else {
-                    targetTimer = 40; // 2 секунды
+                    targetTimer = 40; 
                 }
             } else {
                 targetTimer--;
             }
             if (targetTimer <= 0) targetEntity = null;
 
-            if (isTargetHudEnabled(client)) { // Проверка, что HUD включен
+            if (isTargetHudEnabled) {
                 if (client.crosshairTarget instanceof EntityHitResult hitResult) {
                     Entity entity = hitResult.getEntity();
                     if (entity instanceof LivingEntity && entity != client.player) {
@@ -110,6 +118,13 @@ public class AutoRunMod implements ClientModInitializer {
                     client.world.addParticle(net.minecraft.particle.ParticleTypes.END_ROD, client.player.getX() + x, client.player.getY(), client.player.getZ() + z, 0, 0, 0);
                 }
             }
+            if (isJumpParticlesEnabled && client.player.isOnGround() && client.options.jumpKey.isPressed()) {
+                for (int i = 0; i < 10; i++) {
+                    client.world.addParticle(net.minecraft.particle.ParticleTypes.TOTEM_OF_UNDYING,
+                        client.player.getX(), client.player.getY(), client.player.getZ(),
+                        (random.nextDouble() - 0.5) * 0.5, random.nextDouble() * 0.5, (random.nextDouble() - 0.5) * 0.5);
+                }
+            }
 
             // Модули
             if (isAimBotEnabled) AimBot.tick(client);
@@ -124,14 +139,10 @@ public class AutoRunMod implements ClientModInitializer {
                     Entity target = KillAura.getTarget(client, killAuraRange);
                     if (target != null) {
                         KillAura.attack(client, target, killAuraSilent);
-                        killAuraDelay = 20 / killAuraCPS; // Задержка в тиках
+                        killAuraDelay = 20 / killAuraCPS; 
                     }
                 }
             }
         });
-    }
-
-    private boolean isTargetHudEnabled(net.minecraft.client.MinecraftClient client) {
-        return true; // Включено по умолчанию, можно привязать к кнопке
     }
 }
